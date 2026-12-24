@@ -57,13 +57,15 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .piece .backShield{width:34px;height:38px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:17px;color:#ffe082;font-weight:900;clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);border:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .piece.red .backShield{background:linear-gradient(180deg,#ef5350,#8e0000)}
 .piece.blue .backShield{background:linear-gradient(180deg,#42a5f5,#0d2f6b)}
-.piece .base{display:block;margin:-4px auto 0;width:47px;padding:0 1px;border-radius:50%;font-size:10px;font-weight:800;white-space:nowrap;color:#fff;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4);line-height:1.3;letter-spacing:-.5px}
-.piece .base.long{font-size:9px;letter-spacing:-1px}
+.piece .base{display:block;margin:-5px auto 0;width:38px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.piece .nameTag{position:absolute;left:calc(50% + 16px);top:42%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:8.5px;font-weight:800;letter-spacing:0;line-height:1;white-space:nowrap;color:#fff;padding:1px 1.5px;border-radius:6px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;z-index:2}
+.piece.labelLeft .nameTag{left:auto;right:calc(50% + 16px)}
+.piece.red .nameTag{background:linear-gradient(180deg,#ef5350,#b71c1c)}
+.piece.blue .nameTag{background:linear-gradient(180deg,#42a5f5,#0d47a1)}
 .piece.selFig img.fig,.piece.selFig .backShield{animation:bob .5s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 .piece.red .base{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
 .piece.blue .base{background:radial-gradient(circle at 35% 30%,#42a5f5,#0d47a1)}
-.piece.hiddenPiece .base{font-size:14px}
 .piece.mine:hover{filter:brightness(1.12)}
 #logBar{min-height:30px;background:rgba(38,50,56,.88);color:#fff;border-radius:10px;padding:5px 10px;font-size:14px;text-align:center;display:flex;align-items:center;justify-content:center}
 #btnRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -111,7 +113,7 @@ button:disabled{opacity:.45}
 #passModal{z-index:80;background:rgba(10,20,35,.94)}
 @media (max-height:760px){
  #modeTitle{font-size:13px}#turnText{font-size:15px}.capBox{min-height:38px}
- .piece{width:42px}.piece img.fig{width:34px;height:34px}.piece .backShield{width:29px;height:33px;font-size:15px}.piece .base{width:41px;font-size:9.5px}.piece .base.long{font-size:8.5px}
+ .piece{width:42px}.piece img.fig{width:34px;height:34px}.piece .backShield{width:29px;height:33px;font-size:15px}.piece .base{width:33px;height:10px}.piece .nameTag{font-size:8px;left:calc(50% + 14px)}.piece.labelLeft .nameTag{left:auto;right:calc(50% + 14px)}
  #battleCard .vs img.fig{width:86px;height:86px}
  .node{width:29px;height:29px;margin:-14.5px 0 0 -14.5px}
  button{padding:7px 2px;font-size:13px}#logBar{min-height:26px;font-size:13px}
@@ -754,9 +756,9 @@ function render(){
  // 棋子
  $("pieces").innerHTML=G.pieces.filter(p=>p.alive).map(p=>{
   const n=NODES[p.node],vis=visibleToPlayer(p),T=TYPES[p.type];
-  return '<div class="piece '+p.side+(p.side==="red"?" mine":"")+(vis?"":" hiddenPiece")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side==="red"?6:5)+'">'+
-   figHtml(p,vis)+
-   '<span class="base'+(vis&&T.name.length>=4?" long":"")+'">'+(vis?T.name:"？")+'</span></div>';
+  return '<div class="piece '+p.side+(p.side==="red"?" mine":"")+(vis?"":" hiddenPiece")+(n.x>93?" labelLeft":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side==="red"?6:5)+'">'+
+   figHtml(p,vis)+'<span class="base"></span>'+
+   (vis?'<span class="nameTag">'+T.name+'</span>':"")+'</div>';
  }).join("");
  document.querySelectorAll(".node").forEach(el=>el.onclick=()=>onNodeTap(el.dataset.node));
  document.querySelectorAll(".piece").forEach(el=>el.onclick=ev=>{ev.stopPropagation();onPieceTap(el.dataset.uid);});
