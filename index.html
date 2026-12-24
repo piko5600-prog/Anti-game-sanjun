@@ -40,7 +40,7 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #zoneRed{top:63%;height:37%;background:linear-gradient(180deg,#ffecb3,#ffe082)}
 #seaLabel{position:absolute;top:48.2%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:800;letter-spacing:14px;color:rgba(255,255,255,.75);text-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
 #edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.node{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(93,64,55,.55);background:rgba(255,248,225,.85);cursor:pointer;z-index:2}
+.node{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(93,64,55,.55);background:rgba(255,248,225,.85);cursor:pointer;z-index:2;pointer-events:none}
 .node.city{background:#ffe0b2;border-color:#e65100}
 .node.camp{background:#c8e6c9;border-color:#2e7d32;border-style:dashed}
 .node.airport{background:#e1f5fe;border-color:#0277bd}
@@ -51,7 +51,9 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .node.hint{box-shadow:0 0 0 3px #ffeb3b,0 0 14px #ffeb3b;z-index:4}
 .node.atkHint{box-shadow:0 0 0 3px #f44336,0 0 14px #f44336;z-index:4}
 .node.selected{box-shadow:0 0 0 3px #7b1fa2,0 0 16px #ab47bc;z-index:4}
-.piece{position:absolute;transform:translate(-50%,-58%);width:58px;text-align:center;cursor:pointer;z-index:5;user-select:none}
+.piece{position:absolute;transform:translate(-50%,-58%);width:58px;text-align:center;cursor:pointer;z-index:5;user-select:none;pointer-events:none}
+.piece.bridgePiece{transform:translate(-50%,-58%) scale(.78)}
+#board.flipped .piece.bridgePiece{transform:translate(-50%,-42%) rotate(180deg) scale(.78)}
 .piece .fig{font-size:18px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));display:block}
 .piece img.fig{width:52px;height:52px;object-fit:contain;margin:0 auto;pointer-events:none}
 .piece .backShield{width:42px;height:47px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;color:#ffe082;font-weight:900;clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);border:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
@@ -112,12 +114,26 @@ button:disabled{opacity:.45}
 .chalItem{width:100%;text-align:left;margin:6px 0;padding:12px}
 .chalItem small{display:block;color:#6d4c41;font-weight:400;margin-top:2px}
 #passModal{z-index:80;background:rgba(10,20,35,.94)}
+/* 佈陣工具列：貼底小列，不遮棋盤，棋子可點選交換 */
+#setupBar{background:transparent;align-items:flex-end;padding:0;pointer-events:none;z-index:40}
+#setupBar .card{pointer-events:auto;max-width:520px;border-radius:16px 16px 0 0;padding:8px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#setupBar h2{font-size:16px;margin:0;white-space:nowrap}
+#setupBar .sub{display:block;width:100%;margin:0;font-size:12px;line-height:1.35;color:#6d4c41}
+#setupBar .optRow{margin:0;gap:6px;flex-wrap:nowrap}
+#setupBar .optRow button{padding:7px 10px;font-size:14px;white-space:nowrap}
+#setupBar .bigBtn{width:auto;flex:1;min-width:150px;margin:0;padding:9px 8px;font-size:16px;white-space:nowrap}
 @media (max-height:760px){
  #turnText{font-size:14px}.sideTag{font-size:12px}
  .piece{width:52px}.piece img.fig{width:46px;height:46px}.piece .backShield{width:37px;height:42px;font-size:18px}.piece .base{width:41px;height:11px}.piece .nameTag{font-size:8px;left:calc(50% + 18px)}.piece.labelLeft .nameTag{left:auto;right:calc(50% + 18px)}
  #battleCard .vs img.fig{width:86px;height:86px}
  .node{width:30px;height:30px;margin:-15px 0 0 -15px}
  #btnRow button,#btnRow2 button{padding:4px 1px;font-size:12px}#logBar{min-height:21px;font-size:12px}
+}
+@media (max-height:700px){
+ .piece{width:44px}.piece img.fig{width:38px;height:38px}.piece .backShield{width:32px;height:37px;font-size:16px}.piece .base{width:36px;height:10px}.piece .nameTag{font-size:7.5px;left:calc(50% + 16px)}.piece.labelLeft .nameTag{left:auto;right:calc(50% + 16px)}
+ .capBox{height:24px}#logBar{min-height:19px;font-size:11px}
+ #btnRow button,#btnRow2 button{padding:3px 1px;font-size:12px}
+ #infoBar{padding:1px 8px}.sideTag{font-size:11px}#turnText{font-size:13px}
 }
 </style>
 </head>
@@ -182,7 +198,7 @@ button:disabled{opacity:.45}
 <div class="overlay" id="setupBar" hidden>
  <div class="card">
   <h2 id="setupTitle">佈陣時間</h2>
-  <p class="sub">點自己的兩顆棋子可交換位置（軍旗可點空城市搬家）。<br>地雷、陷阱、炮壘、軍旗佈下後不能移動，想清楚再開戰！</p>
+  <p class="sub">點兩顆自己的棋子交換位置；軍旗點空城市搬家。地雷、陷阱、炮壘、軍旗佈下後不能移動！</p>
   <div class="optRow">
    <button id="btnFormation">建議佈陣</button>
    <button id="btnRandomFormation">隨機佈陣</button>
@@ -296,8 +312,8 @@ function buildBoard(){
   if(r<2)link("sea-"+r+"-"+c,"sea-"+(r+1)+"-"+c);
  }
  for(let c=0;c<6;c++){link("blue-4-"+c,"sea-0-"+c);link("red-4-"+c,"sea-2-"+c);}
- addNode("bridge-l",2,49,-1,6,"bridge",null,"鐵橋");
- addNode("bridge-r",98,49,6,6,"bridge",null,"鐵橋");
+ addNode("bridge-l",6,49,-1,6,"bridge",null,"鐵橋");
+ addNode("bridge-r",94,49,6,6,"bridge",null,"鐵橋");
  link("blue-4-0","bridge-l",true);link("red-4-0","bridge-l",true);
  link("blue-4-5","bridge-r",true);link("red-4-5","bridge-r",true);
 }
@@ -394,6 +410,8 @@ function battle(aType,dType){
 
 /* ===== 遊戲狀態 ===== */
 let G=null;
+let gameGen=0; // 換局/回大廳時遞增，作廢舊的計時器（AI/換手/結算彈窗）
+let passCallback=null;
 const settings={diff:"normal",mode:"dark",effect:true,sound:true,flipped:false,players:"single"};
 function makePieces(side,random){
  const pieces=[];let uid=side+"-";
@@ -415,9 +433,10 @@ function makePieces(side,random){
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function newGame(){
- const om=document.getElementById("overModal");if(om)om.hidden=true;
+ gameGen++;passCallback=null;
+ for(const id of["overModal","battleModal","passModal"]){const el=document.getElementById(id);if(el)el.hidden=true;}
  G={phase:"setup",turn:"red",step:0,pieces:[...makePieces("red",false),...makePieces("blue",true)],
-    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,setupSide:"red",challenge:null,moveLimit:0,log:"佈陣完成後按「開始對戰」"};
+    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,setupSide:"red",challenge:null,moveLimit:0,viewerOverride:null,log:"佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。"};
  if(settings.mode==="open")G.pieces.forEach(p=>p.revealed=true);
  render();
 }
@@ -442,16 +461,19 @@ function startChallenge(id){
  const ch=CHALLENGES.find(c=>c.id===id);if(!ch)return;
  settings.players="single";
  const mk=(side,list)=>list.map(([type,node])=>({uid:side+"-"+type,side,type,node,alive:true,revealed:settings.mode==="open",scoutedBy:null}));
+ gameGen++;passCallback=null;
  G={phase:"play",turn:"red",step:0,pieces:[...mk("red",ch.red),...mk("blue",ch.blue)],
     selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,
-    setupSide:"red",challenge:ch.id,moveLimit:ch.limit,
+    setupSide:"red",challenge:ch.id,moveLimit:ch.limit,viewerOverride:null,
     log:"🧩 "+ch.name+"："+ch.limit+" 步內奪旗！"+ch.desc};
  settings.flipped=false;$("btnView").textContent="視角：紅";
- $("challengeModal").hidden=true;$("lobby").hidden=true;$("setupBar").hidden=true;$("overModal").hidden=true;
+ $("challengeModal").hidden=true;$("lobby").hidden=true;$("setupBar").hidden=true;$("overModal").hidden=true;$("battleModal").hidden=true;$("passModal").hidden=true;
  render();beep(880,.12);
 }
-function clearedChallenges(){try{return JSON.parse(localStorage.getItem("sanjun_challenges")||"[]");}catch(e){return[];}}
-function viewer(){return settings.players==="duo"?(G.phase==="setup"?G.setupSide:G.turn):"red";}
+function clearedChallenges(){try{const a=JSON.parse(localStorage.getItem("sanjun_challenges")||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string"):[];}catch(e){return[];}}
+function getRecord(){try{const r=JSON.parse(localStorage.getItem("sanjun_record")||"{}");
+ return{win:+r.win||0,lose:+r.lose||0,draw:+r.draw||0};}catch(e){return{win:0,lose:0,draw:0};}}
+function viewer(){if(G.viewerOverride)return G.viewerOverride;return settings.players==="duo"?(G.phase==="setup"?G.setupSide:G.turn):"red";}
 function pieceAt(nodeId){return G.pieces.find(p=>p.alive&&p.node===nodeId);}
 function pieceByUid(uid){return G.pieces.find(p=>p.uid===uid);}
 
@@ -464,7 +486,7 @@ function legalMoves(piece){
   const key=nodeId+"|"+(action||"move");if(seen.has(key))return;seen.add(key);
   const n=NODES[nodeId],occ=pieceAt(nodeId);
   if(occ&&occ.side===piece.side)return;
-  if(occ&&n.kind==="camp"&&n.owner===occ.side&&T.branch==="land")return; // 行營保護
+  if(occ&&n.kind==="camp"&&n.owner===occ.side&&T.branch==="land"&&piece.type!=="missile")return; // 行營保護（飛機、飛彈除外）
   moves.push({piece:piece.uid,to:nodeId,action:action||"move",target:occ?occ.uid:null});
  }
  if(T.immobile){
@@ -513,6 +535,7 @@ function legalMoves(piece){
   for(const n of Object.values(NODES)){
    if(n.gx!==from.gx&&n.gy!==from.gy)continue;
    if(n.kind==="city"||n.kind==="airport")continue;
+   if(EDGES[piece.node].includes(n.id))continue; // 相鄰已是一般攻擊，不重複列遠程
    const occ=pieceAt(n.id);
    if(occ&&occ.side!==piece.side)tryAdd(n.id,"shoot");
   }
@@ -540,6 +563,7 @@ function killPiece(p,bySide){
  }
 }
 function executeMove(mv){
+ if(G.over)return null;
  const piece=pieceByUid(mv.piece);if(!piece||!piece.alive)return null;
  const from=piece.node;let result=null;
  G.step++;
@@ -595,7 +619,7 @@ function executeMove(mv){
 }
 function endGame(winner,reason){
  G.over=true;G.winner=winner;G.phase="over";
- const rec=JSON.parse(localStorage.getItem("sanjun_record")||'{"win":0,"lose":0,"draw":0}');
+ const rec=getRecord();
  if(settings.players==="single"&&!G.challenge){
   if(winner==="red")rec.win++;else if(winner==="blue")rec.lose++;else rec.draw++;
   localStorage.setItem("sanjun_record",JSON.stringify(rec));
@@ -604,7 +628,9 @@ function endGame(winner,reason){
   const done=clearedChallenges();if(!done.includes(G.challenge)){done.push(G.challenge);localStorage.setItem("sanjun_challenges",JSON.stringify(done));}
  }
  G.log=(winner?sideName(winner)+"獲勝！":"和棋。")+reason;
+ const gen=gameGen;
  setTimeout(()=>{
+  if(gen!==gameGen||!G.over)return;
   document.getElementById("overEmoji").textContent=winner==="red"?"🏆":winner==="blue"?"💀":"🤝";
   document.getElementById("overTitle").textContent=G.challenge?(winner==="red"?"🧩 挑戰成功！":"🧩 挑戰失敗"):settings.players==="duo"?(winner?sideName(winner)+"獲勝！":"和棋"):winner==="red"?"勝利！奪旗成功":winner==="blue"?"敗北…軍旗被奪":"和棋";
   document.getElementById("overText").textContent=reason+"。共進行 "+G.step+" 步。"+(G.challenge?"殘局挑戰已通關 "+clearedChallenges().length+"／"+CHALLENGES.length+" 關":settings.players==="duo"?"雙人同機對戰結束":"戰績："+rec.win+" 勝 "+rec.lose+" 敗 "+rec.draw+" 和");
@@ -658,9 +684,11 @@ function aiChooseMove(){
  return best;
 }
 function aiTurn(){
- if(G.over||G.turn!=="blue")return;
+ if(G.over||G.turn!=="blue"||settings.players!=="single"||G.phase!=="play")return;
  G.busy=true;render();
+ const gen=gameGen;
  setTimeout(()=>{
+  if(gen!==gameGen||G.over||G.turn!=="blue"||G.phase!=="play")return;
   const mv=aiChooseMove();
   let from=null;
   if(mv){from=pieceByUid(mv.piece).node;const r=executeMove(mv);showBattle(r);}
@@ -703,7 +731,8 @@ function showBattle(r){
  else{beep(160,.22);setTimeout(()=>beep(90,.3),110);
   if(r.outcome==="atk"||r.outcome==="def")setTimeout(()=>beep(880,.16),320);}
  clearTimeout(showBattle._t);
- showBattle._t=setTimeout(()=>{m.hidden=true;},1250);
+ const gen=gameGen;
+ showBattle._t=setTimeout(()=>{if(gen===gameGen)m.hidden=true;},1250);
 }
 
 /* ===== 公仔圖（assets背景載入，emoji佔位先行） ===== */
@@ -756,12 +785,10 @@ function render(){
  // 棋子
  $("pieces").innerHTML=G.pieces.filter(p=>p.alive).map(p=>{
   const n=NODES[p.node],vis=visibleToPlayer(p),T=TYPES[p.type];
-  return '<div class="piece '+p.side+(p.side==="red"?" mine":"")+(vis?"":" hiddenPiece")+(n.x>93?" labelLeft":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side==="red"?6:5)+'">'+
+  return '<div class="piece '+p.side+(p.side==="red"?" mine":"")+(vis?"":" hiddenPiece")+(n.x>90?" labelLeft":"")+(n.kind==="bridge"?" bridgePiece":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side==="red"?6:5)+'">'+
    figHtml(p,vis)+'<span class="base"></span>'+
    (vis?'<span class="nameTag">'+T.name+'</span>':"")+'</div>';
  }).join("");
- document.querySelectorAll(".node").forEach(el=>el.onclick=()=>onNodeTap(el.dataset.node));
- document.querySelectorAll(".piece").forEach(el=>el.onclick=ev=>{ev.stopPropagation();onPieceTap(el.dataset.uid);});
  $("btnUndo").disabled=!G.undoSnap||G.busy||G.phase!=="play"||settings.players==="duo";
  $("board").classList.toggle("flipped",settings.flipped);
 }
@@ -822,30 +849,60 @@ function animateMove(uid,fromNode){
  const rect=board.getBoundingClientRect(),a=NODES[fromNode],b=NODES[p.node];
  let dx=(a.x-b.x)/100*rect.width,dy=(a.y-b.y)/100*rect.height;
  if(settings.flipped){dx=-dx;dy=-dy;}
- const base=settings.flipped?"translate(-50%,-42%) rotate(180deg)":"translate(-50%,-58%)";
+ const sc=NODES[p.node].kind==="bridge"?" scale(.78)":"";
+ const base=(settings.flipped?"translate(-50%,-42%) rotate(180deg)":"translate(-50%,-58%)")+sc;
  el.animate([{transform:base+" translate("+dx+"px,"+dy+"px)"},
   {transform:base+" translate("+(dx/2)+"px,"+(dy/2-10)+"px)",offset:.55},
   {transform:base}],{duration:settings.effect?380:1,easing:"ease-out"});
 }
-let passCallback=null;
 function showPass(title,cb){
  $("passTitle").textContent=title;passCallback=cb;$("passModal").hidden=false;
 }
 function playerMove(mv){
+ if(G.busy||G.over||G.phase!=="play")return;
+ if(settings.players==="duo")G.viewerOverride=pieceByUid(mv.piece).side; // 換手確認前維持移動方視角，不洩漏下一位棋子
  G.undoSnap=snapshot();
  const from=pieceByUid(mv.piece).node;
  const r=executeMove(mv);showBattle(r);beep(520,.07);render();animateMove(mv.piece,from);
  if(G.over)return;
  if(settings.players==="duo"){
   G.busy=true;
-  const delay=settings.effect&&r&&r.kind!=="move"?1350:60;
-  setTimeout(()=>{if(!G.over)showPass("換"+sideName(G.turn)+"了",()=>{
+  const delay=settings.effect&&r&&r.kind!=="move"?1350:60,gen=gameGen;
+  setTimeout(()=>{if(gen!==gameGen)return;if(!G.over)showPass("換"+sideName(G.turn)+"了",()=>{
    settings.flipped=G.turn==="blue";
    $("btnView").textContent="視角："+(G.turn==="red"?"紅":"藍");
-   G.busy=false;G.log="輪到"+sideName(G.turn)+"，點自己的棋子移動。";render();
+   G.busy=false;G.viewerOverride=null;G.log="輪到"+sideName(G.turn)+"，點自己的棋子移動。";render();
   });},delay);
  }else if(G.turn==="blue")aiTurn();
 }
+
+/* ===== 棋盤點按：先比公仔本體中心（頭/身/腳都算該子），再找最近格子 ===== */
+$("board").addEventListener("click",ev=>{
+ if(!G)return;
+ const board=$("board"),rect=board.getBoundingClientRect();
+ let bestUid=null,bestD=1e18;
+ document.querySelectorAll(".piece").forEach(el=>{
+  const f=el.querySelector("img.fig,.backShield");if(!f)return;
+  const r=f.getBoundingClientRect();
+  if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return;
+  const dx=ev.clientX-(r.left+r.right)/2,dy=ev.clientY-(r.top+r.bottom)/2;
+  const headSide=settings.flipped?dy>0:dy<0; // 重疊時優先「點到頭」的那子，而非上一列的腳
+  const d=dx*dx+dy*dy-(headSide?180:0);
+  if(d<bestD){bestD=d;bestUid=el.dataset.uid;}
+ });
+ if(bestUid){onPieceTap(bestUid);return;}
+ let bestNode=null;bestD=1e18;
+ for(const n of Object.values(NODES)){
+  let vx=n.x/100*rect.width,vy=n.y/100*rect.height;
+  if(settings.flipped){vx=rect.width-vx;vy=rect.height-vy;}
+  const dx=ev.clientX-rect.left-vx,dy=ev.clientY-rect.top-vy,d=dx*dx+dy*dy;
+  if(d<bestD){bestD=d;bestNode=n.id;}
+ }
+ if(bestNode&&bestD<=38*38){
+  const occ=pieceAt(bestNode);
+  if(occ)onPieceTap(occ.uid);else onNodeTap(bestNode);
+ }
+});
 
 /* ===== UI 綁定 ===== */
 function bindOpt(rowId,key,attr){
@@ -857,14 +914,14 @@ function bindOpt(rowId,key,attr){
 bindOpt("diffRow","diff","diff");bindOpt("modeRow","mode","mode");bindOpt("playersRow","players","players");
 $("btnPassOk").onclick=()=>{$("passModal").hidden=true;const cb=passCallback;passCallback=null;if(cb)cb();beep(760,.05);};
 function showRecord(){
- const rec=JSON.parse(localStorage.getItem("sanjun_record")||'{"win":0,"lose":0,"draw":0}');
+ const rec=getRecord();
  $("recordLine").textContent="戰績："+rec.win+" 勝 "+rec.lose+" 敗 "+rec.draw+" 和";
 }
 function beginSetup(){
  $("lobby").hidden=true;$("overModal").hidden=true;newGame();
  settings.flipped=false;$("btnView").textContent="視角：紅";
  $("setupTitle").textContent=settings.players==="duo"?"紅方佈陣":"佈陣時間";
- $("btnBattle").textContent=settings.players==="duo"?"✅ 紅方佈陣完成":"⚔️ 開始對戰（你先手）";
+ $("btnBattle").textContent=settings.players==="duo"?"✅ 紅方完成":"⚔️ 開始對戰（你先手）";
  $("setupBar").hidden=false;render();
 }
 $("btnStart").onclick=beginSetup;
@@ -878,27 +935,34 @@ $("btnFormation").onclick=()=>redoFormation(false);
 $("btnRandomFormation").onclick=()=>redoFormation(true);
 $("btnBattle").onclick=()=>{
  if(settings.players==="duo"&&G.setupSide==="red"){
-  $("setupBar").hidden=true;G.selected=null;render();
+  $("setupBar").hidden=true;G.selected=null;G.viewerOverride="red";render();
   showPass("換藍方佈陣",()=>{
-   G.setupSide="blue";settings.flipped=true;$("btnView").textContent="視角：藍";
-   $("setupTitle").textContent="藍方佈陣";$("btnBattle").textContent="✅ 藍方佈陣完成，開戰";
-   G.log="藍方佈陣：點自己的兩顆棋子交換位置。";$("setupBar").hidden=false;render();
+   G.setupSide="blue";G.viewerOverride=null;settings.flipped=true;$("btnView").textContent="視角：藍";
+   $("setupTitle").textContent="藍方佈陣";$("btnBattle").textContent="✅ 藍方完成，開戰";
+   G.log="藍方佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。";$("setupBar").hidden=false;render();
   });
   return;
  }
  $("setupBar").hidden=true;G.phase="play";G.turn="red";G.selected=null;
  if(settings.players==="duo"){
-  render();
+  G.viewerOverride="blue";render();
   showPass("換紅方先手",()=>{
-   settings.flipped=false;$("btnView").textContent="視角：紅";
+   G.viewerOverride=null;settings.flipped=false;$("btnView").textContent="視角：紅";
    G.log="開戰！紅方先手，點自己的棋子移動。";render();beep(880,.12);
   });
  }else{G.log="開戰！點自己的棋子，再點亮起的格子移動。";render();beep(880,.12);}
 };
-$("btnSurrender").onclick=()=>{if(G&&G.phase==="play"&&!G.over&&confirm("確定投降認輸嗎？")){endGame(G.turn==="red"?"blue":"red",sideName(G.turn)+"投降");render();}};
+$("btnSurrender").onclick=()=>{
+ if(!G||G.phase!=="play"||G.over)return;
+ if(G.busy||G.viewerOverride||(settings.players==="single"&&G.turn!=="red")){G.log="現在是對方回合，不能投降。";render();return;}
+ if(confirm("確定投降認輸嗎？")){endGame(G.turn==="red"?"blue":"red",sideName(G.turn)+"投降");render();}
+};
 $("btnRestart").onclick=()=>{if(G&&G.challenge){startChallenge(G.challenge);return;}if(settings.players==="duo"){beginSetup();return;}$("overModal").hidden=true;$("setupBar").hidden=true;newGame();G.phase="play";G.log="新局開始，你先手！";render();};
 $("btnAgain").onclick=()=>$("btnRestart").onclick();
-$("btnLobby").onclick=()=>{$("overModal").hidden=true;$("setupBar").hidden=true;showRecord();$("lobby").hidden=false;};
+$("btnLobby").onclick=()=>{gameGen++;passCallback=null;
+ for(const id of["overModal","battleModal","passModal","setupBar"])$(id).hidden=true;
+ if(G){G.busy=false;G.viewerOverride=null;}
+ showRecord();$("lobby").hidden=false;};
 $("btnOverLobby").onclick=()=>$("btnLobby").onclick();
 $("btnUndo").onclick=()=>{if(G.undoSnap&&!G.busy){restore(G.undoSnap);G.undoSnap=null;G.log="已悔棋。";render();}};
 $("btnView").onclick=()=>{settings.flipped=!settings.flipped;$("btnView").textContent="視角："+(settings.flipped?"藍":"紅");render();};
