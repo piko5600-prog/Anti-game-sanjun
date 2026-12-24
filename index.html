@@ -141,13 +141,13 @@ button:disabled{opacity:.45}
 <div id="app">
  <div id="modeTitle">🎖️ 三軍棋：陸海空大作戰</div>
  <div id="infoBar">
-  <span class="sideTag red" id="tagRed">🔴 你（紅方）</span>
+  <span class="sideTag red" id="tagRed">🔴 電腦・紅軍俄軍</span>
   <div id="turnInfo"><div id="turnText">大廳</div><div id="stepText">步數：0</div></div>
-  <span class="sideTag blue" id="tagBlue">電腦（藍方）🔵</span>
+  <span class="sideTag blue" id="tagBlue">你・藍軍美國 🔵</span>
  </div>
  <div id="capturedRow">
-  <div class="capBox"><h4>紅方吃掉</h4><div class="capList" id="capRed"></div></div>
-  <div class="capBox"><h4>藍方吃掉</h4><div class="capList" id="capBlue"></div></div>
+  <div class="capBox"><h4>紅軍吃掉</h4><div class="capList" id="capRed"></div></div>
+  <div class="capBox"><h4>藍軍吃掉</h4><div class="capList" id="capBlue"></div></div>
  </div>
  <div id="boardWrap"><div id="board">
   <div class="zone" id="zoneBlue"></div><div class="zone" id="zoneSea"></div><div class="zone" id="zoneRed"></div>
@@ -163,7 +163,7 @@ button:disabled{opacity:.45}
   <button id="btnUndo">悔棋</button>
  </div>
  <div id="btnRow2">
-  <button id="btnView">視角：紅</button>
+  <button id="btnView">視角：藍</button>
   <button id="btnEffect">演出：開</button>
   <button id="btnSound">音效：開</button>
   <button id="btnRules">規則</button>
@@ -174,7 +174,7 @@ button:disabled{opacity:.45}
  <div class="card">
   <div style="font-size:54px">🎖️⚓✈️</div>
   <h1>三軍棋</h1><h2>陸海空大作戰</h2>
-  <p class="sub">每方 30 子：陸軍 23＋海軍 5＋空軍 2<br>暗棋相碰翻開判定，<b>奪取對方軍旗</b>獲勝！</p>
+  <p class="sub">每方 30 子：陸軍 23＋海軍 5＋空軍 2<br>暗棋相碰翻開判定，<b>奪取對方軍旗</b>獲勝！<br>單人模式你固定是<b>藍軍・美國</b>（下方），對手是紅軍・俄軍（上方）。</p>
   <div>對戰方式</div>
   <div class="optRow" id="playersRow">
    <button data-players="single" class="sel">單人對電腦</button><button data-players="duo">雙人同機</button>
@@ -215,7 +215,7 @@ button:disabled{opacity:.45}
 
 <div class="overlay" id="challengeModal" hidden>
  <div class="card"><h2>🧩 殘局挑戰</h2>
- <p class="sub">用殘局兵力在步數上限內奪取藍方軍旗（對電腦・普通）。</p>
+ <p class="sub">你是藍軍・美國，用殘局兵力在步數上限內奪取紅軍軍旗（對電腦・普通）。</p>
  <div id="challengeList"></div>
  <button class="bigBtn btnGreen" id="btnCloseChallenges">回大廳</button></div>
 </div>
@@ -412,7 +412,8 @@ function battle(aType,dType){
 let G=null;
 let gameGen=0; // 換局/回大廳時遞增，作廢舊的計時器（AI/換手/結算彈窗）
 let passCallback=null;
-const settings={diff:"normal",mode:"dark",effect:true,sound:true,flipped:false,players:"single"};
+const settings={diff:"normal",mode:"dark",effect:true,sound:true,flipped:true,players:"single"};
+const HUMAN_SIDE="blue",AI_SIDE="red"; // 單人/殘局：玩家固定藍軍美國在下方，AI紅軍俄軍在上方
 function makePieces(side,random){
  const pieces=[];let uid=side+"-";
  const stations=nodesOf(side,"station");
@@ -435,45 +436,47 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function newGame(){
  gameGen++;passCallback=null;
  for(const id of["overModal","battleModal","passModal"]){const el=document.getElementById(id);if(el)el.hidden=true;}
- G={phase:"setup",turn:"red",step:0,pieces:[...makePieces("red",false),...makePieces("blue",true)],
-    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,setupSide:"red",challenge:null,moveLimit:0,viewerOverride:null,log:"佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。"};
+ const duo=settings.players==="duo";
+ settings.flipped=!duo;const bv=document.getElementById("btnView");if(bv)bv.textContent="視角："+(duo?"紅":"藍");
+ G={phase:"setup",turn:duo?"red":HUMAN_SIDE,step:0,pieces:duo?[...makePieces("red",false),...makePieces("blue",true)]:[...makePieces(HUMAN_SIDE,false),...makePieces(AI_SIDE,true)],
+    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,setupSide:duo?"red":HUMAN_SIDE,challenge:null,moveLimit:0,viewerOverride:null,log:(duo?"":"你是藍軍・美國。")+"佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。"};
  if(settings.mode==="open")G.pieces.forEach(p=>p.revealed=true);
  render();
 }
 const CHALLENGES=[
  {id:"c1",name:"1. 工兵開路",desc:"軍旗前埋了地雷與陷阱，只有工兵能開路。",limit:36,
-  red:[["engineer","blue-2-1"],["infantry","blue-3-1"],["tank","blue-3-2"],["flag","red-0-1"]],
-  blue:[["flag","blue-0-1"],["mine","blue-1-1"],["trap","blue-1-2"],["infantry","blue-2-3"],["cannon","blue-1-4"]]},
+  blue:[["engineer","blue-2-1"],["infantry","blue-3-1"],["tank","blue-3-2"],["flag","red-0-1"]],
+  red:[["flag","blue-0-1"],["mine","blue-1-1"],["trap","blue-1-2"],["infantry","blue-2-3"],["cannon","blue-1-4"]]},
  {id:"c2",name:"2. 潛艇伏擊",desc:"潛水艇剋大艦，先清海面再登陸奪旗。",limit:44,
-  red:[["submarine","sea-1-2"],["destroyer","sea-2-4"],["engineer","red-4-3"],["flag","red-0-1"]],
-  blue:[["battleship","sea-0-2"],["cruiser","sea-0-4"],["flag","blue-0-4"],["mine","blue-1-4"],["infantry","blue-2-4"]]},
+  blue:[["submarine","sea-1-2"],["destroyer","sea-2-4"],["engineer","red-4-3"],["flag","red-0-1"]],
+  red:[["battleship","sea-0-2"],["cruiser","sea-0-4"],["flag","blue-0-4"],["mine","blue-1-4"],["infantry","blue-2-4"]]},
  {id:"c3",name:"3. 空襲清場",desc:"戰鬥機清掉守軍，工兵再挖雷奪旗（小心高射炮）。",limit:36,
-  red:[["fighter","red-0-5"],["engineer","blue-3-4"],["infantry","blue-4-4"],["flag","red-0-1"]],
-  blue:[["flag","blue-0-4"],["mine","blue-1-4"],["tank","blue-2-4"],["cannon","blue-1-3"],["infantry","blue-3-5"]]},
+  blue:[["fighter","red-0-5"],["engineer","blue-3-4"],["infantry","blue-4-4"],["flag","red-0-1"]],
+  red:[["flag","blue-0-4"],["mine","blue-1-4"],["tank","blue-2-4"],["cannon","blue-1-3"],["infantry","blue-3-5"]]},
  {id:"c4",name:"4. 鐵橋突破",desc:"坦克沿鐵路過橋，突破橋頭守軍直取軍旗。",limit:44,
-  red:[["tank","red-4-0"],["commander","red-4-1"],["engineer","red-3-0"],["flag","red-0-1"]],
-  blue:[["flag","blue-0-1"],["trap","blue-1-0"],["mine","blue-1-1"],["infantry","blue-4-0"],["cannon","blue-3-1"]]},
+  blue:[["tank","red-4-0"],["commander","red-4-1"],["engineer","red-3-0"],["flag","red-0-1"]],
+  red:[["flag","blue-0-1"],["trap","blue-1-0"],["mine","blue-1-1"],["infantry","blue-4-0"],["cannon","blue-3-1"]]},
  {id:"c5",name:"5. 決戰總司令",desc:"原子炮對決總司令，工兵趁勢奪旗。",limit:36,
-  red:[["commander","blue-3-2"],["atomic","blue-3-3"],["engineer","blue-3-1"],["flag","red-0-1"]],
-  blue:[["commander","blue-2-2"],["flag","blue-0-1"],["mine","blue-1-1"],["trap","blue-1-2"],["infantry","blue-2-4"]]}
+  blue:[["commander","blue-3-2"],["atomic","blue-3-3"],["engineer","blue-3-1"],["flag","red-0-1"]],
+  red:[["commander","blue-2-2"],["flag","blue-0-1"],["mine","blue-1-1"],["trap","blue-1-2"],["infantry","blue-2-4"]]}
 ];
 function startChallenge(id){
  const ch=CHALLENGES.find(c=>c.id===id);if(!ch)return;
  settings.players="single";
  const mk=(side,list)=>list.map(([type,node])=>({uid:side+"-"+type,side,type,node,alive:true,revealed:settings.mode==="open",scoutedBy:null}));
  gameGen++;passCallback=null;
- G={phase:"play",turn:"red",step:0,pieces:[...mk("red",ch.red),...mk("blue",ch.blue)],
+ G={phase:"play",turn:HUMAN_SIDE,step:0,pieces:[...mk(HUMAN_SIDE,ch.blue),...mk(AI_SIDE,ch.red)],
     selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,
-    setupSide:"red",challenge:ch.id,moveLimit:ch.limit,viewerOverride:null,
-    log:"🧩 "+ch.name+"："+ch.limit+" 步內奪旗！"+ch.desc};
- settings.flipped=false;$("btnView").textContent="視角：紅";
+    setupSide:HUMAN_SIDE,challenge:ch.id,moveLimit:ch.limit,viewerOverride:null,
+    log:"🧩 "+ch.name+"：你是藍軍・美國，"+ch.limit+" 步內奪紅軍軍旗！"+ch.desc};
+ settings.flipped=true;$("btnView").textContent="視角：藍";
  $("challengeModal").hidden=true;$("lobby").hidden=true;$("setupBar").hidden=true;$("overModal").hidden=true;$("battleModal").hidden=true;$("passModal").hidden=true;
  render();beep(880,.12);
 }
 function clearedChallenges(){try{const a=JSON.parse(localStorage.getItem("sanjun_challenges")||"[]");return Array.isArray(a)?a.filter(x=>typeof x==="string"):[];}catch(e){return[];}}
 function getRecord(){try{const r=JSON.parse(localStorage.getItem("sanjun_record")||"{}");
  return{win:+r.win||0,lose:+r.lose||0,draw:+r.draw||0};}catch(e){return{win:0,lose:0,draw:0};}}
-function viewer(){if(G.viewerOverride)return G.viewerOverride;return settings.players==="duo"?(G.phase==="setup"?G.setupSide:G.turn):"red";}
+function viewer(){if(G.viewerOverride)return G.viewerOverride;return settings.players==="duo"?(G.phase==="setup"?G.setupSide:G.turn):HUMAN_SIDE;}
 function pieceAt(nodeId){return G.pieces.find(p=>p.alive&&p.node===nodeId);}
 function pieceByUid(uid){return G.pieces.find(p=>p.uid===uid);}
 
@@ -553,7 +556,7 @@ function aaDanger(piece,nodeId){
 /* ===== 執行移動/交戰 ===== */
 function snapshot(){return JSON.stringify({pieces:G.pieces,captured:G.captured,step:G.step,turn:G.turn,over:G.over,winner:G.winner});}
 function restore(s){const d=JSON.parse(s);G.pieces=d.pieces;G.captured=d.captured;G.step=d.step;G.turn=d.turn;G.over=d.over;G.winner=d.winner;G.selected=null;}
-function sideName(s){return s==="red"?"紅方":"藍方";}
+function sideName(s){return s==="red"?"紅軍":"藍軍";}
 function killPiece(p,bySide){
  p.alive=false;p.revealed=true;
  if(bySide)G.captured[bySide].push(p.type);
@@ -608,7 +611,7 @@ function executeMove(mv){
  }
  G.selected=null;
  if(!G.over){
-  if(G.challenge&&G.step>=G.moveLimit){endGame("blue","超過步數上限 "+G.moveLimit+" 步，挑戰失敗");}
+  if(G.challenge&&G.step>=G.moveLimit){endGame(AI_SIDE,"超過步數上限 "+G.moveLimit+" 步，挑戰失敗");}
   else if(G.step>=300){endGame(null,"步數達300步，判定和棋");}
   else{
    G.turn=piece.side==="red"?"blue":"red";
@@ -621,35 +624,35 @@ function endGame(winner,reason){
  G.over=true;G.winner=winner;G.phase="over";
  const rec=getRecord();
  if(settings.players==="single"&&!G.challenge){
-  if(winner==="red")rec.win++;else if(winner==="blue")rec.lose++;else rec.draw++;
+  if(winner===HUMAN_SIDE)rec.win++;else if(winner===AI_SIDE)rec.lose++;else rec.draw++;
   localStorage.setItem("sanjun_record",JSON.stringify(rec));
  }
- if(G.challenge&&winner==="red"){
+ if(G.challenge&&winner===HUMAN_SIDE){
   const done=clearedChallenges();if(!done.includes(G.challenge)){done.push(G.challenge);localStorage.setItem("sanjun_challenges",JSON.stringify(done));}
  }
  G.log=(winner?sideName(winner)+"獲勝！":"和棋。")+reason;
  const gen=gameGen;
  setTimeout(()=>{
   if(gen!==gameGen||!G.over)return;
-  document.getElementById("overEmoji").textContent=winner==="red"?"🏆":winner==="blue"?"💀":"🤝";
-  document.getElementById("overTitle").textContent=G.challenge?(winner==="red"?"🧩 挑戰成功！":"🧩 挑戰失敗"):settings.players==="duo"?(winner?sideName(winner)+"獲勝！":"和棋"):winner==="red"?"勝利！奪旗成功":winner==="blue"?"敗北…軍旗被奪":"和棋";
+  document.getElementById("overEmoji").textContent=winner===HUMAN_SIDE?"🏆":winner===AI_SIDE?"💀":"🤝";
+  document.getElementById("overTitle").textContent=G.challenge?(winner===HUMAN_SIDE?"🧩 挑戰成功！":"🧩 挑戰失敗"):settings.players==="duo"?(winner?sideName(winner)+"獲勝！":"和棋"):winner===HUMAN_SIDE?"勝利！藍軍美國奪旗成功":winner===AI_SIDE?"敗北…藍軍軍旗被奪":"和棋";
   document.getElementById("overText").textContent=reason+"。共進行 "+G.step+" 步。"+(G.challenge?"殘局挑戰已通關 "+clearedChallenges().length+"／"+CHALLENGES.length+" 關":settings.players==="duo"?"雙人同機對戰結束":"戰績："+rec.win+" 勝 "+rec.lose+" 敗 "+rec.draw+" 和");
   document.getElementById("overModal").hidden=false;
  },settings.effect?1000:300);
 }
 
 /* ===== AI（不作弊：只用已揭露資訊） ===== */
-function aiKnows(p){return settings.mode==="open"||p.revealed||p.scoutedBy==="blue";}
+function aiKnows(p){return settings.mode==="open"||p.revealed||p.scoutedBy===AI_SIDE;}
 function aiChooseMove(){
- const moves=allMoves("blue");if(!moves.length)return null;
+ const moves=allMoves(AI_SIDE);if(!moves.length)return null;
  if(settings.diff==="easy"&&Math.random()<0.55)return moves[Math.floor(Math.random()*moves.length)];
- const flag=G.pieces.find(p=>p.side==="blue"&&p.type==="flag");
+ const flag=G.pieces.find(p=>p.side===AI_SIDE&&p.type==="flag");
  let best=null,bestScore=-1e9;
  for(const mv of moves){
   const piece=pieceByUid(mv.piece),T=TYPES[piece.type],to=NODES[mv.to];
   let score=Math.random()*(settings.diff==="hard"?4:14);
-  score+=(to.gy-NODES[piece.node].gy)*2.2; // 向紅方推進
-  if(to.kind==="camp"&&to.owner==="blue")score+=14;
+  score+=(NODES[piece.node].gy-to.gy)*2.2; // 紅軍向藍軍推進
+  if(to.kind==="camp"&&to.owner===AI_SIDE)score+=14;
   if(to.kind==="bridge")score+=10;
   if(flag&&flag.alive){
    const d=Math.abs(to.gx-NODES[flag.node].gx)+Math.abs(to.gy-NODES[flag.node].gy);
@@ -684,11 +687,11 @@ function aiChooseMove(){
  return best;
 }
 function aiTurn(){
- if(G.over||G.turn!=="blue"||settings.players!=="single"||G.phase!=="play")return;
+ if(G.over||G.turn!==AI_SIDE||settings.players!=="single"||G.phase!=="play")return;
  G.busy=true;render();
  const gen=gameGen;
  setTimeout(()=>{
-  if(gen!==gameGen||G.over||G.turn!=="blue"||G.phase!=="play")return;
+  if(gen!==gameGen||G.over||G.turn!==AI_SIDE||G.phase!=="play")return;
   const mv=aiChooseMove();
   let from=null;
   if(mv){from=pieceByUid(mv.piece).node;const r=executeMove(mv);showBattle(r);}
@@ -759,11 +762,11 @@ function visibleToPlayer(p){
 function render(){
  if(!G)return;
  $("modeTitle").textContent=G.challenge?"🧩 殘局挑戰 — "+(CHALLENGES.find(c=>c.id===G.challenge)||{}).name+"（上限 "+G.moveLimit+" 步）":settings.players==="duo"?"🎖️ 雙人同機 — "+(settings.mode==="dark"?"暗棋":"明棋"):"🎖️ 單人模式 — "+({easy:"簡單",normal:"普通",hard:"困難"})[settings.diff]+"・"+(settings.mode==="dark"?"暗棋":"明棋");
- $("tagRed").textContent=settings.players==="duo"?"🔴 紅方玩家":"🔴 你（紅方）";
- $("tagBlue").textContent=settings.players==="duo"?"藍方玩家 🔵":"電腦（藍方）🔵";
+ $("tagRed").textContent=settings.players==="duo"?"🔴 紅軍玩家（俄軍）":"🔴 電腦・紅軍俄軍";
+ $("tagBlue").textContent=settings.players==="duo"?"藍軍玩家（美國） 🔵":"你・藍軍美國 🔵";
  $("tagRed").classList.toggle("active",G.phase==="play"&&G.turn==="red");
  $("tagBlue").classList.toggle("active",G.phase==="play"&&G.turn==="blue");
- $("turnText").textContent=G.phase==="setup"?sideName(G.setupSide)+"佈陣中":G.over?(G.winner?sideName(G.winner)+"獲勝":"和棋"):settings.players==="duo"?"▶ 輪到"+sideName(G.turn):G.turn==="red"?"▶ 輪到你了":"電腦思考中…";
+ $("turnText").textContent=G.phase==="setup"?sideName(G.setupSide)+"佈陣中":G.over?(G.winner?sideName(G.winner)+"獲勝":"和棋"):settings.players==="duo"?"▶ 輪到"+sideName(G.turn):G.turn===HUMAN_SIDE?"▶ 輪到你了":"紅軍思考中…";
  $("turnText").style.color=G.turn==="blue"&&G.phase==="play"?"#1565c0":"#b71c1c";
  $("stepText").textContent="步數："+G.step;
  $("logBar").textContent=G.log;
@@ -785,7 +788,7 @@ function render(){
  // 棋子
  $("pieces").innerHTML=G.pieces.filter(p=>p.alive).map(p=>{
   const n=NODES[p.node],vis=visibleToPlayer(p),T=TYPES[p.type];
-  return '<div class="piece '+p.side+(p.side==="red"?" mine":"")+(vis?"":" hiddenPiece")+(n.x>90?" labelLeft":"")+(n.kind==="bridge"?" bridgePiece":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side==="red"?6:5)+'">'+
+  return '<div class="piece '+p.side+(p.side===viewer()?" mine":"")+(vis?"":" hiddenPiece")+(n.x>90?" labelLeft":"")+(n.kind==="bridge"?" bridgePiece":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side===viewer()?6:5)+'">'+
    figHtml(p,vis)+'<span class="base"></span>'+
    (vis?'<span class="nameTag">'+T.name+'</span>':"")+'</div>';
  }).join("");
@@ -815,7 +818,7 @@ function onPieceTap(uid){
   G.selected=null;render();return;
  }
  if(G.phase!=="play"||G.busy||G.over)return;
- if(settings.players==="single"&&G.turn!=="red")return;
+ if(settings.players==="single"&&G.turn!==HUMAN_SIDE)return;
  if(p.side===G.turn){
   if(TYPES[p.type].immobile&&legalMoves(p).length===0){G.log="「"+TYPES[p.type].name+"」不能移動。";render();return;}
   G.selected=G.selected===uid?null:uid;beep(700,.05);render();
@@ -838,7 +841,7 @@ function onNodeTap(nodeId){
   }
   return;
  }
- if(G.phase!=="play"||G.busy||G.over||!G.selected||(settings.players==="single"&&G.turn!=="red"))return;
+ if(G.phase!=="play"||G.busy||G.over||!G.selected||(settings.players==="single"&&G.turn!==HUMAN_SIDE))return;
  const mv=legalMoves(pieceByUid(G.selected)).find(m=>m.to===nodeId);
  if(mv)playerMove(mv);
 }
@@ -873,7 +876,7 @@ function playerMove(mv){
    $("btnView").textContent="視角："+(G.turn==="red"?"紅":"藍");
    G.busy=false;G.viewerOverride=null;G.log="輪到"+sideName(G.turn)+"，點自己的棋子移動。";render();
   });},delay);
- }else if(G.turn==="blue")aiTurn();
+ }else if(G.turn===AI_SIDE)aiTurn();
 }
 
 /* ===== 棋盤點按：先比公仔本體中心（頭/身/腳都算該子），再找最近格子 ===== */
@@ -919,9 +922,8 @@ function showRecord(){
 }
 function beginSetup(){
  $("lobby").hidden=true;$("overModal").hidden=true;newGame();
- settings.flipped=false;$("btnView").textContent="視角：紅";
- $("setupTitle").textContent=settings.players==="duo"?"紅方佈陣":"佈陣時間";
- $("btnBattle").textContent=settings.players==="duo"?"✅ 紅方完成":"⚔️ 開始對戰（你先手）";
+ $("setupTitle").textContent=settings.players==="duo"?"紅軍佈陣":"藍軍・美國佈陣";
+ $("btnBattle").textContent=settings.players==="duo"?"✅ 紅軍完成":"⚔️ 開始對戰（你先手）";
  $("setupBar").hidden=false;render();
 }
 $("btnStart").onclick=beginSetup;
@@ -936,28 +938,28 @@ $("btnRandomFormation").onclick=()=>redoFormation(true);
 $("btnBattle").onclick=()=>{
  if(settings.players==="duo"&&G.setupSide==="red"){
   $("setupBar").hidden=true;G.selected=null;G.viewerOverride="red";render();
-  showPass("換藍方佈陣",()=>{
+  showPass("換藍軍佈陣",()=>{
    G.setupSide="blue";G.viewerOverride=null;settings.flipped=true;$("btnView").textContent="視角：藍";
-   $("setupTitle").textContent="藍方佈陣";$("btnBattle").textContent="✅ 藍方完成，開戰";
-   G.log="藍方佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。";$("setupBar").hidden=false;render();
+   $("setupTitle").textContent="藍軍佈陣";$("btnBattle").textContent="✅ 藍軍完成，開戰";
+   G.log="藍軍佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。";$("setupBar").hidden=false;render();
   });
   return;
  }
- $("setupBar").hidden=true;G.phase="play";G.turn="red";G.selected=null;
+ $("setupBar").hidden=true;G.phase="play";G.turn=settings.players==="duo"?"red":HUMAN_SIDE;G.selected=null;
  if(settings.players==="duo"){
   G.viewerOverride="blue";render();
-  showPass("換紅方先手",()=>{
+  showPass("換紅軍先手",()=>{
    G.viewerOverride=null;settings.flipped=false;$("btnView").textContent="視角：紅";
-   G.log="開戰！紅方先手，點自己的棋子移動。";render();beep(880,.12);
+   G.log="開戰！紅軍先手，點自己的棋子移動。";render();beep(880,.12);
   });
- }else{G.log="開戰！點自己的棋子，再點亮起的格子移動。";render();beep(880,.12);}
+ }else{G.log="開戰！你是藍軍・美國先手，點自己的棋子再點亮起的格子移動。";render();beep(880,.12);}
 };
 $("btnSurrender").onclick=()=>{
  if(!G||G.phase!=="play"||G.over)return;
- if(G.busy||G.viewerOverride||(settings.players==="single"&&G.turn!=="red")){G.log="現在是對方回合，不能投降。";render();return;}
+ if(G.busy||G.viewerOverride||(settings.players==="single"&&G.turn!==HUMAN_SIDE)){G.log="現在是對方回合，不能投降。";render();return;}
  if(confirm("確定投降認輸嗎？")){endGame(G.turn==="red"?"blue":"red",sideName(G.turn)+"投降");render();}
 };
-$("btnRestart").onclick=()=>{if(G&&G.challenge){startChallenge(G.challenge);return;}if(settings.players==="duo"){beginSetup();return;}$("overModal").hidden=true;$("setupBar").hidden=true;newGame();G.phase="play";G.log="新局開始，你先手！";render();};
+$("btnRestart").onclick=()=>{if(G&&G.challenge){startChallenge(G.challenge);return;}if(settings.players==="duo"){beginSetup();return;}$("overModal").hidden=true;$("setupBar").hidden=true;newGame();G.phase="play";G.log="新局開始，你是藍軍・美國先手！";render();};
 $("btnAgain").onclick=()=>$("btnRestart").onclick();
 $("btnLobby").onclick=()=>{gameGen++;passCallback=null;
  for(const id of["overModal","battleModal","passModal","setupBar"])$(id).hidden=true;
@@ -981,7 +983,7 @@ $("btnDex").onclick=()=>{
  const groups=[["land","🎖️ 陸軍 23 子"],["sea","⚓ 海軍 5 子"],["air","✈️ 空軍 2 子"]];
  $("dexBody").innerHTML=groups.map(([br,title])=>"<h3>"+title+'</h3><div class="dexGrid">'+
   ALL_TYPES.filter(t=>TYPES[t].branch===br).map(t=>{
-   const img=artImg(t,"red");
+   const img=artImg(t,"blue");
    return '<div class="dexItem">'+(img||'<span class="fig">'+TYPES[t].icon+"</span>")+"<b>"+TYPES[t].name+"</b><span>"+DEX_DESC[t]+"</span></div>";
   }).join("")+"</div>").join("");
  $("dexModal").hidden=false;
