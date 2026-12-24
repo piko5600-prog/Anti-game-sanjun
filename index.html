@@ -11,26 +11,26 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
 body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe3f2 0%,#e8f3e2 45%,#f7e8c8 100%);color:#263238;overflow:hidden}
-#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 8px;gap:5px}
-#modeTitle{text-align:center;font-weight:700;font-size:15px;color:#37474f}
-#infoBar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#fff8e7,#f3e2bb);border:2px solid #c9a86a;border-radius:14px;padding:5px 10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.sideTag{font-weight:700;font-size:15px;padding:3px 10px;border-radius:10px;border:2px solid transparent;white-space:nowrap}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:4px 6px;gap:4px}
+#modeTitle{display:none}
+#infoBar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#fff8e7,#f3e2bb);border:2px solid #c9a86a;border-radius:12px;padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sideTag{font-weight:700;font-size:13px;padding:1px 7px;border-radius:10px;border:2px solid transparent;white-space:nowrap}
 .sideTag.red{color:#b71c1c}.sideTag.blue{color:#0d47a1}
 .sideTag.active{border-color:#e57373;background:#ffebee}
 .sideTag.blue.active{border-color:#64b5f6;background:#e3f2fd}
-#turnInfo{text-align:center;line-height:1.15}
-#turnText{font-weight:800;font-size:16px;white-space:nowrap;color:#b71c1c}
-#stepText{font-size:12px;color:#6d4c41}
+#turnInfo{display:flex;align-items:baseline;gap:6px;line-height:1.1}
+#turnText{font-weight:800;font-size:15px;white-space:nowrap;color:#b71c1c}
+#stepText{font-size:11px;white-space:nowrap;color:#6d4c41}
 #capturedRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.capBox{background:rgba(255,248,231,.92);border:1.5px solid #d7bd8a;border-radius:12px;padding:3px 7px;min-height:44px}
-.capBox h4{margin:0 0 2px;font-size:12px;color:#6d4c41}
-.capList{display:flex;flex-wrap:wrap;gap:2px}
-.capChip{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);color:#fff;overflow:hidden}
-.capChip img{width:24px;height:24px;object-fit:cover;object-position:top}
+.capBox{display:flex;align-items:center;gap:4px;background:rgba(255,248,231,.92);border:1.5px solid #d7bd8a;border-radius:10px;padding:2px 6px;height:28px;overflow:hidden}
+.capBox h4{margin:0;font-size:11px;color:#6d4c41;white-space:nowrap}
+.capList{display:flex;flex-wrap:nowrap;gap:1px;overflow-x:auto;scrollbar-width:none}.capList::-webkit-scrollbar{display:none}
+.capChip{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);color:#fff;overflow:hidden}
+.capChip img{width:19px;height:19px;object-fit:cover;object-position:top}
 .capChip.red{background:radial-gradient(circle at 35% 30%,#ef9a9a,#c62828)}
 .capChip.blue{background:radial-gradient(circle at 35% 30%,#90caf9,#1565c0)}
 #boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-#board{position:relative;width:100%;height:100%;max-height:calc(100dvh - 215px);aspect-ratio:39/56;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 4px #8d6e63;background:#a5d6a7}
+#board{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 4px #8d6e63;background:#a5d6a7}
 #board.flipped{transform:rotate(180deg)}
 #board.flipped .piece{transform:translate(-50%,-42%) rotate(180deg)}
 #board.flipped .nodeLabel{transform:translate(-50%,-50%) rotate(180deg)}
@@ -51,15 +51,15 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .node.hint{box-shadow:0 0 0 3px #ffeb3b,0 0 14px #ffeb3b;z-index:4}
 .node.atkHint{box-shadow:0 0 0 3px #f44336,0 0 14px #f44336;z-index:4}
 .node.selected{box-shadow:0 0 0 3px #7b1fa2,0 0 16px #ab47bc;z-index:4}
-.piece{position:absolute;transform:translate(-50%,-58%);width:48px;text-align:center;cursor:pointer;z-index:5;user-select:none}
+.piece{position:absolute;transform:translate(-50%,-58%);width:58px;text-align:center;cursor:pointer;z-index:5;user-select:none}
 .piece .fig{font-size:18px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));display:block}
-.piece img.fig{width:40px;height:40px;object-fit:contain;margin:0 auto;pointer-events:none}
-.piece .backShield{width:34px;height:38px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:17px;color:#ffe082;font-weight:900;clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);border:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.piece img.fig{width:52px;height:52px;object-fit:contain;margin:0 auto;pointer-events:none}
+.piece .backShield{width:42px;height:47px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;color:#ffe082;font-weight:900;clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);border:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .piece.red .backShield{background:linear-gradient(180deg,#ef5350,#8e0000)}
 .piece.blue .backShield{background:linear-gradient(180deg,#42a5f5,#0d2f6b)}
-.piece .base{display:block;margin:-5px auto 0;width:38px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
-.piece .nameTag{position:absolute;left:calc(50% + 16px);top:42%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:8.5px;font-weight:800;letter-spacing:0;line-height:1;white-space:nowrap;color:#fff;padding:1px 1.5px;border-radius:6px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;z-index:2}
-.piece.labelLeft .nameTag{left:auto;right:calc(50% + 16px)}
+.piece .base{display:block;margin:-6px auto 0;width:46px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.piece .nameTag{position:absolute;left:calc(50% + 21px);top:42%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:8.5px;font-weight:800;letter-spacing:0;line-height:1;white-space:nowrap;color:#fff;padding:1px 1.5px;border-radius:6px;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;z-index:2}
+.piece.labelLeft .nameTag{left:auto;right:calc(50% + 21px)}
 .piece.red .nameTag{background:linear-gradient(180deg,#ef5350,#b71c1c)}
 .piece.blue .nameTag{background:linear-gradient(180deg,#42a5f5,#0d47a1)}
 .piece.selFig img.fig,.piece.selFig .backShield{animation:bob .5s ease-in-out infinite alternate}
@@ -67,13 +67,14 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .piece.red .base{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
 .piece.blue .base{background:radial-gradient(circle at 35% 30%,#42a5f5,#0d47a1)}
 .piece.mine:hover{filter:brightness(1.12)}
-#logBar{min-height:30px;background:rgba(38,50,56,.88);color:#fff;border-radius:10px;padding:5px 10px;font-size:14px;text-align:center;display:flex;align-items:center;justify-content:center}
-#btnRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#btnRow2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-button{font-family:inherit;font-weight:700;border-radius:12px;border:2px solid rgba(0,0,0,.15);padding:9px 2px;font-size:14px;cursor:pointer;background:#fff8e7;color:#4e342e;box-shadow:0 2px 4px rgba(0,0,0,.18)}
+#logBar{min-height:23px;background:rgba(38,50,56,.88);color:#fff;border-radius:9px;padding:2px 8px;font-size:13px;text-align:center;display:flex;align-items:center;justify-content:center}
+#btnRow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#btnRow2{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+button{font-family:inherit;font-weight:700;border-radius:10px;border:2px solid rgba(0,0,0,.15);padding:9px 2px;font-size:14px;cursor:pointer;background:#fff8e7;color:#4e342e;box-shadow:0 2px 4px rgba(0,0,0,.18)}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.45}
 .btnRed{background:#b71c1c;color:#fff}.btnOrange{background:#ef8f00;color:#fff}.btnGreen{background:#2e7d32;color:#fff}.btnBlue{background:#1565c0;color:#fff}
+#btnRow button,#btnRow2 button{padding:5px 1px;font-size:13px;white-space:nowrap;border-radius:9px}
 .overlay{position:fixed;inset:0;background:rgba(20,30,40,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .overlay[hidden]{display:none}
 .card{background:linear-gradient(180deg,#fffdf5,#fff3d6);border:3px solid #c9a86a;border-radius:20px;max-width:430px;width:100%;max-height:92dvh;overflow:auto;padding:20px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.4)}
@@ -112,12 +113,11 @@ button:disabled{opacity:.45}
 .chalItem small{display:block;color:#6d4c41;font-weight:400;margin-top:2px}
 #passModal{z-index:80;background:rgba(10,20,35,.94)}
 @media (max-height:760px){
- #modeTitle{font-size:13px}#turnText{font-size:15px}.capBox{min-height:38px}
- .piece{width:42px}.piece img.fig{width:34px;height:34px}.piece .backShield{width:29px;height:33px;font-size:15px}.piece .base{width:33px;height:10px}.piece .nameTag{font-size:8px;left:calc(50% + 14px)}.piece.labelLeft .nameTag{left:auto;right:calc(50% + 14px)}
+ #turnText{font-size:14px}.sideTag{font-size:12px}
+ .piece{width:52px}.piece img.fig{width:46px;height:46px}.piece .backShield{width:37px;height:42px;font-size:18px}.piece .base{width:41px;height:11px}.piece .nameTag{font-size:8px;left:calc(50% + 18px)}.piece.labelLeft .nameTag{left:auto;right:calc(50% + 18px)}
  #battleCard .vs img.fig{width:86px;height:86px}
- .node{width:29px;height:29px;margin:-14.5px 0 0 -14.5px}
- button{padding:7px 2px;font-size:13px}#logBar{min-height:26px;font-size:13px}
- #board{max-height:calc(100dvh - 190px)}
+ .node{width:30px;height:30px;margin:-15px 0 0 -15px}
+ #btnRow button,#btnRow2 button{padding:4px 1px;font-size:12px}#logBar{min-height:21px;font-size:12px}
 }
 </style>
 </head>
@@ -147,10 +147,10 @@ button:disabled{opacity:.45}
   <button id="btnUndo">悔棋</button>
  </div>
  <div id="btnRow2">
-  <button id="btnView">視角：紅方</button>
-  <button id="btnEffect">對打演出：開</button>
+  <button id="btnView">視角：紅</button>
+  <button id="btnEffect">演出：開</button>
   <button id="btnSound">音效：開</button>
-  <button id="btnRules">規則說明</button>
+  <button id="btnRules">規則</button>
  </div>
 </div>
 
@@ -210,7 +210,7 @@ button:disabled{opacity:.45}
 </div>
 
 <div class="overlay" id="rulesModal" hidden>
- <div class="card"><h2>規則說明</h2><div class="rules" id="rulesText"></div>
+ <div class="card"><h2>規則</h2><div class="rules" id="rulesText"></div>
  <button class="bigBtn btnBlue" id="btnCloseRules">知道了</button></div>
 </div>
 
@@ -273,7 +273,7 @@ function addNode(id,x,y,gx,gy,kind,owner,label){
 function link(a,b,rail){if(!EDGES[a].includes(b)){EDGES[a].push(b);EDGES[b].push(a);}if(rail&&!RAIL[a].includes(b)){RAIL[a].push(b);RAIL[b].push(a);}}
 function buildBoard(){
  for(const side of["blue","red"]){
-  const ys=side==="blue"?[5,12,19,26,33]:[93,86,79,72,65];
+  const ys=side==="blue"?[6,13,20,27,34]:[92,85,78,71,64];
   const gy0=side==="blue"?0:12;
   for(let r=0;r<5;r++)for(let c=0;c<6;c++){
    let kind="station",label="";
@@ -446,7 +446,7 @@ function startChallenge(id){
     selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,
     setupSide:"red",challenge:ch.id,moveLimit:ch.limit,
     log:"🧩 "+ch.name+"："+ch.limit+" 步內奪旗！"+ch.desc};
- settings.flipped=false;$("btnView").textContent="視角：紅方";
+ settings.flipped=false;$("btnView").textContent="視角：紅";
  $("challengeModal").hidden=true;$("lobby").hidden=true;$("setupBar").hidden=true;$("overModal").hidden=true;
  render();beep(880,.12);
 }
@@ -841,7 +841,7 @@ function playerMove(mv){
   const delay=settings.effect&&r&&r.kind!=="move"?1350:60;
   setTimeout(()=>{if(!G.over)showPass("換"+sideName(G.turn)+"了",()=>{
    settings.flipped=G.turn==="blue";
-   $("btnView").textContent="視角："+sideName(G.turn);
+   $("btnView").textContent="視角："+(G.turn==="red"?"紅":"藍");
    G.busy=false;G.log="輪到"+sideName(G.turn)+"，點自己的棋子移動。";render();
   });},delay);
  }else if(G.turn==="blue")aiTurn();
@@ -862,7 +862,7 @@ function showRecord(){
 }
 function beginSetup(){
  $("lobby").hidden=true;$("overModal").hidden=true;newGame();
- settings.flipped=false;$("btnView").textContent="視角：紅方";
+ settings.flipped=false;$("btnView").textContent="視角：紅";
  $("setupTitle").textContent=settings.players==="duo"?"紅方佈陣":"佈陣時間";
  $("btnBattle").textContent=settings.players==="duo"?"✅ 紅方佈陣完成":"⚔️ 開始對戰（你先手）";
  $("setupBar").hidden=false;render();
@@ -880,7 +880,7 @@ $("btnBattle").onclick=()=>{
  if(settings.players==="duo"&&G.setupSide==="red"){
   $("setupBar").hidden=true;G.selected=null;render();
   showPass("換藍方佈陣",()=>{
-   G.setupSide="blue";settings.flipped=true;$("btnView").textContent="視角：藍方";
+   G.setupSide="blue";settings.flipped=true;$("btnView").textContent="視角：藍";
    $("setupTitle").textContent="藍方佈陣";$("btnBattle").textContent="✅ 藍方佈陣完成，開戰";
    G.log="藍方佈陣：點自己的兩顆棋子交換位置。";$("setupBar").hidden=false;render();
   });
@@ -890,7 +890,7 @@ $("btnBattle").onclick=()=>{
  if(settings.players==="duo"){
   render();
   showPass("換紅方先手",()=>{
-   settings.flipped=false;$("btnView").textContent="視角：紅方";
+   settings.flipped=false;$("btnView").textContent="視角：紅";
    G.log="開戰！紅方先手，點自己的棋子移動。";render();beep(880,.12);
   });
  }else{G.log="開戰！點自己的棋子，再點亮起的格子移動。";render();beep(880,.12);}
@@ -901,8 +901,8 @@ $("btnAgain").onclick=()=>$("btnRestart").onclick();
 $("btnLobby").onclick=()=>{$("overModal").hidden=true;$("setupBar").hidden=true;showRecord();$("lobby").hidden=false;};
 $("btnOverLobby").onclick=()=>$("btnLobby").onclick();
 $("btnUndo").onclick=()=>{if(G.undoSnap&&!G.busy){restore(G.undoSnap);G.undoSnap=null;G.log="已悔棋。";render();}};
-$("btnView").onclick=()=>{settings.flipped=!settings.flipped;$("btnView").textContent="視角："+(settings.flipped?"藍方":"紅方");render();};
-$("btnEffect").onclick=()=>{settings.effect=!settings.effect;$("btnEffect").textContent="對打演出："+(settings.effect?"開":"關");};
+$("btnView").onclick=()=>{settings.flipped=!settings.flipped;$("btnView").textContent="視角："+(settings.flipped?"藍":"紅");render();};
+$("btnEffect").onclick=()=>{settings.effect=!settings.effect;$("btnEffect").textContent="演出："+(settings.effect?"開":"關");};
 $("btnSound").onclick=()=>{settings.sound=!settings.sound;$("btnSound").textContent="音效："+(settings.sound?"開":"關");};
 $("btnChallenges").onclick=()=>{
  const done=clearedChallenges();
