@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>三軍棋：陸海空大作戰</title>
+<meta name="theme-color" content="#0e4d7a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe3f2 0%,#e8f3e2 45%,#f7e8c8 100%);color:#263238;overflow:hidden}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:6px 8px;gap:5px}
+#modeTitle{text-align:center;font-weight:700;font-size:15px;color:#37474f}
+#infoBar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#fff8e7,#f3e2bb);border:2px solid #c9a86a;border-radius:14px;padding:5px 10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sideTag{font-weight:700;font-size:15px;padding:3px 10px;border-radius:10px;border:2px solid transparent;white-space:nowrap}
+.sideTag.red{color:#b71c1c}.sideTag.blue{color:#0d47a1}
+.sideTag.active{border-color:#e57373;background:#ffebee}
+.sideTag.blue.active{border-color:#64b5f6;background:#e3f2fd}
+#turnInfo{text-align:center;line-height:1.15}
+#turnText{font-weight:800;font-size:16px;white-space:nowrap;color:#b71c1c}
+#stepText{font-size:12px;color:#6d4c41}
+#capturedRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.capBox{background:rgba(255,248,231,.92);border:1.5px solid #d7bd8a;border-radius:12px;padding:3px 7px;min-height:44px}
+.capBox h4{margin:0 0 2px;font-size:12px;color:#6d4c41}
+.capList{display:flex;flex-wrap:wrap;gap:2px}
+.capChip{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);color:#fff}
+.capChip.red{background:radial-gradient(circle at 35% 30%,#ef9a9a,#c62828)}
+.capChip.blue{background:radial-gradient(circle at 35% 30%,#90caf9,#1565c0)}
+#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{position:relative;width:100%;height:100%;max-height:calc(100dvh - 215px);aspect-ratio:39/56;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 4px #8d6e63;background:#a5d6a7}
+#board.flipped{transform:rotate(180deg)}
+#board.flipped .piece,#board.flipped .nodeLabel{transform:translate(-50%,-50%) rotate(180deg)}
+.zone{position:absolute;left:0;right:0}
+#zoneBlue{top:0;height:37%;background:linear-gradient(180deg,#c5e1a5,#aed581)}
+#zoneSea{top:37%;height:26%;background:linear-gradient(180deg,#4fc3f7,#0288d1 60%,#0277bd)}
+#zoneRed{top:63%;height:37%;background:linear-gradient(180deg,#ffecb3,#ffe082)}
+#seaLabel{position:absolute;top:48.2%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:800;letter-spacing:14px;color:rgba(255,255,255,.75);text-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap}
+#edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.node{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(93,64,55,.55);background:rgba(255,248,225,.85);cursor:pointer;z-index:2}
+.node.city{background:#ffe0b2;border-color:#e65100}
+.node.camp{background:#c8e6c9;border-color:#2e7d32;border-style:dashed}
+.node.airport{background:#e1f5fe;border-color:#0277bd}
+.node.harbor{background:#fff3e0;border-color:#ef6c00}
+.node.sea{background:rgba(225,245,254,.9);border-color:rgba(255,255,255,.9)}
+.node.bridge{background:#d7ccc8;border-color:#5d4037;border-radius:8px}
+.nodeLabel{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:700;color:#5d4037;pointer-events:none;z-index:3;text-align:center;line-height:1.05;text-shadow:0 0 3px #fff8e1}
+.node.hint{box-shadow:0 0 0 3px #ffeb3b,0 0 14px #ffeb3b;z-index:4}
+.node.atkHint{box-shadow:0 0 0 3px #f44336,0 0 14px #f44336;z-index:4}
+.node.selected{box-shadow:0 0 0 3px #7b1fa2,0 0 16px #ab47bc;z-index:4}
+.piece{position:absolute;transform:translate(-50%,-50%);width:42px;text-align:center;cursor:pointer;z-index:5;transition:left .35s ease,top .35s ease;user-select:none}
+.piece .fig{font-size:18px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));display:block}
+.piece .base{display:block;margin:-3px auto 0;width:44px;padding:0;border-radius:50%;font-size:10px;font-weight:800;white-space:nowrap;color:#fff;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4);line-height:1.25}
+.piece.red .base{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
+.piece.blue .base{background:radial-gradient(circle at 35% 30%,#42a5f5,#0d47a1)}
+.piece.hiddenPiece .base{font-size:14px}
+.piece.mine:hover{filter:brightness(1.12)}
+#logBar{min-height:30px;background:rgba(38,50,56,.88);color:#fff;border-radius:10px;padding:5px 10px;font-size:14px;text-align:center;display:flex;align-items:center;justify-content:center}
+#btnRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#btnRow2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{font-family:inherit;font-weight:700;border-radius:12px;border:2px solid rgba(0,0,0,.15);padding:9px 2px;font-size:14px;cursor:pointer;background:#fff8e7;color:#4e342e;box-shadow:0 2px 4px rgba(0,0,0,.18)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45}
+.btnRed{background:#b71c1c;color:#fff}.btnOrange{background:#ef8f00;color:#fff}.btnGreen{background:#2e7d32;color:#fff}.btnBlue{background:#1565c0;color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(20,30,40,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay[hidden]{display:none}
+.card{background:linear-gradient(180deg,#fffdf5,#fff3d6);border:3px solid #c9a86a;border-radius:20px;max-width:430px;width:100%;max-height:92dvh;overflow:auto;padding:20px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.card h1{margin:4px 0;font-size:34px;color:#0e4d7a;letter-spacing:4px}
+.card h2{margin:4px 0 10px;font-size:22px;color:#37474f}
+.card .sub{color:#6d4c41;margin:6px 0 14px;line-height:1.6}
+.optRow{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.optRow button{padding:10px 16px}
+.optRow button.sel{background:#1565c0;color:#fff;border-color:#0d47a1}
+.bigBtn{width:100%;padding:14px;font-size:19px;margin-top:12px}
+.rules{text-align:left;font-size:14px;line-height:1.75}
+.rules b{color:#b71c1c}
+#battleCard .vs{display:flex;align-items:center;justify-content:center;gap:14px;font-size:17px;font-weight:800;margin:14px 0}
+#battleCard .vs .fig{font-size:52px;display:block}
+#recordLine{font-size:14px;color:#6d4c41}
+@media (max-height:760px){
+ #modeTitle{font-size:13px}#turnText{font-size:15px}.capBox{min-height:38px}
+ .piece{width:36px}.piece .fig{font-size:19px}.piece .base{width:35px;font-size:10px}
+ .node{width:29px;height:29px;margin:-14.5px 0 0 -14.5px}
+ button{padding:7px 2px;font-size:13px}#logBar{min-height:26px;font-size:13px}
+ #board{max-height:calc(100dvh - 190px)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="modeTitle">🎖️ 三軍棋：陸海空大作戰</div>
+ <div id="infoBar">
+  <span class="sideTag red" id="tagRed">🔴 你（紅方）</span>
+  <div id="turnInfo"><div id="turnText">大廳</div><div id="stepText">步數：0</div></div>
+  <span class="sideTag blue" id="tagBlue">電腦（藍方）🔵</span>
+ </div>
+ <div id="capturedRow">
+  <div class="capBox"><h4>紅方吃掉</h4><div class="capList" id="capRed"></div></div>
+  <div class="capBox"><h4>藍方吃掉</h4><div class="capList" id="capBlue"></div></div>
+ </div>
+ <div id="boardWrap"><div id="board">
+  <div class="zone" id="zoneBlue"></div><div class="zone" id="zoneSea"></div><div class="zone" id="zoneRed"></div>
+  <div id="seaLabel">海 洋</div>
+  <svg id="edges" preserveAspectRatio="none" viewBox="0 0 100 100"></svg>
+  <div id="nodes"></div><div id="pieces"></div>
+ </div></div>
+ <div id="logBar">歡迎來到三軍棋！</div>
+ <div id="btnRow">
+  <button class="btnRed" id="btnSurrender">投降認輸</button>
+  <button class="btnOrange" id="btnRestart">再來一局</button>
+  <button class="btnGreen" id="btnLobby">回大廳</button>
+  <button id="btnUndo">悔棋</button>
+ </div>
+ <div id="btnRow2">
+  <button id="btnView">視角：紅方</button>
+  <button id="btnEffect">對打演出：開</button>
+  <button id="btnSound">音效：開</button>
+  <button id="btnRules">規則說明</button>
+ </div>
+</div>
+
+<div class="overlay" id="lobby">
+ <div class="card">
+  <div style="font-size:54px">🎖️⚓✈️</div>
+  <h1>三軍棋</h1><h2>陸海空大作戰</h2>
+  <p class="sub">每方 30 子：陸軍 23＋海軍 5＋空軍 2<br>暗棋相碰翻開判定，<b>奪取對方軍旗</b>獲勝！</p>
+  <div>電腦難度</div>
+  <div class="optRow" id="diffRow">
+   <button data-diff="easy">簡單</button><button data-diff="normal" class="sel">普通</button><button data-diff="hard">困難</button>
+  </div>
+  <div>棋子模式</div>
+  <div class="optRow" id="modeRow">
+   <button data-mode="dark" class="sel">暗棋（經典）</button><button data-mode="open">明棋</button>
+  </div>
+  <button class="bigBtn btnBlue" id="btnStart">開始佈陣</button>
+  <p id="recordLine"></p>
+ </div>
+</div>
+
+<div class="overlay" id="setupBar" hidden>
+ <div class="card">
+  <h2>佈陣時間</h2>
+  <p class="sub">點自己的兩顆棋子可交換位置（軍旗可點空城市搬家）。<br>地雷、陷阱、炮壘、軍旗佈下後不能移動，想清楚再開戰！</p>
+  <div class="optRow">
+   <button id="btnFormation">建議佈陣</button>
+   <button id="btnRandomFormation">隨機佈陣</button>
+  </div>
+  <button class="bigBtn btnRed" id="btnBattle">⚔️ 開始對戰（你先手）</button>
+ </div>
+</div>
+
+<div class="overlay" id="rulesModal" hidden>
+ <div class="card"><h2>規則說明</h2><div class="rules" id="rulesText"></div>
+ <button class="bigBtn btnBlue" id="btnCloseRules">知道了</button></div>
+</div>
+
+<div class="overlay" id="battleModal" hidden>
+ <div class="card" id="battleCard"><h2>⚔️ 交戰！</h2><div class="vs" id="battleVs"></div><p class="sub" id="battleResult"></p></div>
+</div>
+
+<div class="overlay" id="overModal" hidden>
+ <div class="card"><div style="font-size:60px" id="overEmoji">🏆</div><h2 id="overTitle">勝利！</h2>
+ <p class="sub" id="overText"></p>
+ <button class="bigBtn btnOrange" id="btnAgain">再來一局</button>
+ <button class="bigBtn btnGreen" id="btnOverLobby">回大廳</button></div>
+</div>
+
+<script>
+"use strict";
+/* ===== 棋子資料（經典版，每方30子） ===== */
+const TYPES={
+ commander:{name:"總司令",icon:"🎖️",branch:"land",kind:"officer",rank:11,value:100},
+ corps:{name:"兵團司令",icon:"⭐",branch:"land",kind:"officer",rank:10,value:92},
+ army:{name:"軍長",icon:"🌟",branch:"land",kind:"officer",rank:9,value:85},
+ division:{name:"師長",icon:"✨",branch:"land",kind:"officer",rank:8,value:78},
+ regiment:{name:"團長",icon:"🔰",branch:"land",kind:"officer",rank:7,value:70},
+ battalion:{name:"營長",icon:"🛡️",branch:"land",kind:"officer",rank:6,value:62},
+ company:{name:"連長",icon:"⚔️",branch:"land",kind:"officer",rank:5,value:55},
+ platoon:{name:"排長",icon:"🗡️",branch:"land",kind:"officer",rank:4,value:48},
+ cavalry:{name:"騎兵",icon:"🐎",branch:"land",kind:"officer",rank:3,value:42},
+ infantry:{name:"步兵",icon:"🪖",branch:"land",kind:"officer",rank:2,value:36},
+ engineer:{name:"工兵",icon:"🔧",branch:"land",kind:"officer",rank:1,value:58},
+ missile:{name:"飛彈",icon:"🚀",branch:"land",kind:"weapon",tier:9,value:88},
+ bomb:{name:"炸彈",icon:"💣",branch:"land",kind:"weapon",tier:8,value:72},
+ atomic:{name:"原子炮",icon:"☢️",branch:"land",kind:"weapon",tier:5,value:90},
+ tank:{name:"坦克車",icon:"🛻",branch:"land",kind:"weapon",tier:4,value:80},
+ cannon:{name:"大炮",icon:"💥",branch:"land",kind:"weapon",tier:3,value:68},
+ aa:{name:"高射炮",icon:"🎯",branch:"land",kind:"weapon",tier:2,value:64},
+ fort:{name:"炮壘",icon:"🏰",branch:"land",kind:"weapon",tier:1,value:60,immobile:true},
+ mg:{name:"機關槍",icon:"🔫",branch:"land",kind:"weapon",tier:0,value:50},
+ mine:{name:"地雷",icon:"💥",branch:"land",kind:"special",value:66,immobile:true},
+ gas:{name:"毒氣",icon:"☠️",branch:"land",kind:"special",value:52},
+ trap:{name:"陷阱",icon:"🪤",branch:"land",kind:"special",value:84,immobile:true},
+ flag:{name:"軍旗",icon:"🚩",branch:"land",kind:"flag",value:1000,immobile:true},
+ battleship:{name:"主力艦",icon:"🚢",branch:"sea",kind:"ship",rank:4,value:82},
+ cruiser:{name:"巡洋艦",icon:"⛴️",branch:"sea",kind:"ship",rank:3,value:72},
+ gunboat:{name:"炮艦",icon:"🛥️",branch:"sea",kind:"ship",rank:2,value:66},
+ destroyer:{name:"驅逐艦",icon:"🚤",branch:"sea",kind:"ship",rank:1,value:56},
+ submarine:{name:"潛水艇",icon:"🐋",branch:"sea",kind:"ship",rank:0,value:74},
+ fighter:{name:"戰鬥機",icon:"✈️",branch:"air",kind:"plane",value:95},
+ recon:{name:"偵察機",icon:"🛩️",branch:"air",kind:"plane",value:60}
+};
+const ALL_TYPES=Object.keys(TYPES);
+const STATION_ORDER=["mine","trap","gas","commander","atomic","aa","mg","cannon","tank","corps","army","division","regiment","battalion","company","platoon","cavalry","infantry","bomb","missile","engineer"];
+const SHIP_ORDER=["submarine","destroyer","gunboat","cruiser","battleship"];
+
+/* ===== 棋盤節點圖（依經典要素設計） ===== */
+const COLS=[9,25.5,42,58,74.5,91];
+const NODES={},EDGES={},RAIL={};
+function addNode(id,x,y,gx,gy,kind,owner,label){
+ NODES[id]={id,x,y,gx,gy,kind,owner:owner||null,label:label||""};EDGES[id]=[];RAIL[id]=[];
+}
+function link(a,b,rail){if(!EDGES[a].includes(b)){EDGES[a].push(b);EDGES[b].push(a);}if(rail&&!RAIL[a].includes(b)){RAIL[a].push(b);RAIL[b].push(a);}}
+function buildBoard(){
+ for(const side of["blue","red"]){
+  const ys=side==="blue"?[5,12,19,26,33]:[93,86,79,72,65];
+  const gy0=side==="blue"?0:12;
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+   let kind="station",label="";
+   if(r===0&&(c===0||c===5)){kind="airport";label="機場";}
+   else if(r===0&&(c===1||c===4)){kind="city";label="城市";}
+   else if(r===1&&c===(side==="blue"?2:3)){kind="city";label="城市";}
+   else if(r===2&&(c===1||c===4)){kind="camp";label="行營";}
+   else if(r===4&&c===(side==="blue"?2:3)){kind="harbor";label="海口";}
+   addNode(side+"-"+r+"-"+c,COLS[c],ys[r],c,side==="blue"?gy0+r:gy0-r,kind,side,label);
+  }
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+   if(c<5)link(side+"-"+r+"-"+c,side+"-"+r+"-"+(c+1),r===4);
+   if(r<4)link(side+"-"+r+"-"+c,side+"-"+(r+1)+"-"+c,c===0||c===5);
+  }
+ }
+ for(let r=0;r<3;r++)for(let c=0;c<6;c++)
+  addNode("sea-"+r+"-"+c,COLS[c],[42,49,56][r],c,5+r,"sea",null,(r===0&&c<5)||(r===2&&c>0)?"錨":"");
+ for(let r=0;r<3;r++)for(let c=0;c<6;c++){
+  if(c<5)link("sea-"+r+"-"+c,"sea-"+r+"-"+(c+1));
+  if(r<2)link("sea-"+r+"-"+c,"sea-"+(r+1)+"-"+c);
+ }
+ for(let c=0;c<6;c++){link("blue-4-"+c,"sea-0-"+c);link("red-4-"+c,"sea-2-"+c);}
+ addNode("bridge-l",2,49,-1,6,"bridge",null,"鐵橋");
+ addNode("bridge-r",98,49,6,6,"bridge",null,"鐵橋");
+ link("blue-4-0","bridge-l",true);link("red-4-0","bridge-l",true);
+ link("blue-4-5","bridge-r",true);link("red-4-5","bridge-r",true);
+}
+buildBoard();
+function nodesOf(side,kind){return Object.values(NODES).filter(n=>n.owner===side&&n.kind===kind).sort((a,b)=>a.id<b.id?-1:1);}
+function anchorsOf(side){const r=side==="blue"?0:2;return[0,1,2,3,4,5].map(c=>NODES["sea-"+r+"-"+c]).filter(n=>n.label==="錨");}
+
+/* ===== 勝負判定（經典版）回傳 atk/def/both/none ===== */
+function shipLandRank(t){return{battleship:8,cruiser:7,gunboat:6,destroyer:5,submarine:5}[t];}
+function shipTier(t){return{battleship:4,cruiser:3,gunboat:1,destroyer:0,submarine:2}[t];}
+function battle(aType,dType){
+ const A=TYPES[aType],D=TYPES[dType];
+ if(dType==="flag")return"atk";
+ if(aType==="recon"&&dType==="recon")return"none";
+ if(dType==="trap"){
+  if(aType==="engineer")return"atk";
+  if(aType==="fighter")return"none";
+  return"def";
+ }
+ if(aType==="fighter"){
+  if(dType==="aa"||dType==="gunboat")return"def";
+  return"atk";
+ }
+ if(dType==="fighter"){
+  if(aType==="aa"||aType==="gunboat")return"atk";
+  if(aType==="missile")return"both";
+  return"def";
+ }
+ if(aType==="recon")return"def"; // 偵察機主動攻擊不取勝（偵察另行處理）
+ if(dType==="recon")return"atk";
+ if(dType==="mine"){
+  if(aType==="engineer")return"atk";
+  if(A.kind==="officer")return"def";
+  return"both";
+ }
+ if(aType==="missile"){
+  if(dType==="submarine")return"def"; // 飛彈落空除去
+  return"both";
+ }
+ if(dType==="missile"||dType==="bomb"){
+  if(aType==="engineer")return"atk";
+  return"both";
+ }
+ if(aType==="bomb"){
+  if(dType==="engineer")return"atk"; // 工兵被炸彈攻擊則敗
+  return"both";
+ }
+ if(dType==="gas"){
+  if(aType==="engineer"||A.kind==="weapon"||A.kind==="ship")return"atk";
+  return"def";
+ }
+ if(aType==="gas"){
+  if(D.kind==="officer")return dType==="engineer"?"def":"atk";
+  return"def";
+ }
+ if(A.kind==="ship"&&D.kind==="ship"){
+  if(aType==="submarine"&&dType==="submarine")return"both";
+  if(aType==="submarine")return dType==="destroyer"?"def":"atk";
+  if(dType==="submarine")return aType==="destroyer"?"atk":"def";
+  if(A.rank===D.rank)return"both";
+  return A.rank>D.rank?"atk":"def";
+ }
+ if(A.kind==="ship"&&D.kind==="officer"){
+  const r=shipLandRank(aType);
+  if(r===D.rank)return"both";return r>D.rank?"atk":"def";
+ }
+ if(A.kind==="officer"&&D.kind==="ship"){
+  const r=shipLandRank(dType);
+  if(A.rank===r)return"both";return A.rank>r?"atk":"def";
+ }
+ if(A.kind==="ship"&&D.kind==="weapon"){
+  if(aType==="gunboat"&&dType==="fort")return"atk";
+  const t=shipTier(aType);
+  if(t===D.tier)return"both";return t>D.tier?"atk":"def";
+ }
+ if(A.kind==="weapon"&&D.kind==="ship"){
+  if(aType==="fort"&&dType==="gunboat")return"def";
+  const t=shipTier(dType);
+  if(A.tier===t)return"both";return A.tier>t?"atk":"def";
+ }
+ if(A.kind==="officer"&&D.kind==="officer"){
+  if(A.rank===D.rank)return"both";return A.rank>D.rank?"atk":"def";
+ }
+ if(A.kind==="weapon"&&D.kind==="weapon"){
+  if(A.tier===D.tier)return"both";return A.tier>D.tier?"atk":"def";
+ }
+ if(A.kind==="weapon"&&D.kind==="officer")return"atk";
+ if(A.kind==="officer"&&D.kind==="weapon"){
+  if(aType==="engineer"&&dType==="fort")return"atk";
+  return"def";
+ }
+ return"both";
+}
+
+/* ===== 遊戲狀態 ===== */
+let G=null;
+const settings={diff:"normal",mode:"dark",effect:true,sound:true,flipped:false};
+function makePieces(side,random){
+ const pieces=[];let uid=side+"-";
+ const stations=nodesOf(side,"station");
+ const stationTypes=STATION_ORDER.slice();
+ if(random)shuffle(stationTypes);
+ stations.forEach((n,i)=>{if(stationTypes[i])pieces.push({uid:uid+stationTypes[i],side,type:stationTypes[i],node:n.id,alive:true,revealed:false,scoutedBy:null});});
+ const cities=nodesOf(side,"city");
+ const flagNode=random?cities[Math.floor(Math.random()*cities.length)]:cities[0];
+ pieces.push({uid:uid+"flag",side,type:"flag",node:flagNode.id,alive:true,revealed:false,scoutedBy:null});
+ const harbor=nodesOf(side,"harbor")[0];
+ pieces.push({uid:uid+"fort",side,type:"fort",node:harbor.id,alive:true,revealed:false,scoutedBy:null});
+ const ships=SHIP_ORDER.slice();if(random)shuffle(ships);
+ anchorsOf(side).forEach((n,i)=>pieces.push({uid:uid+ships[i],side,type:ships[i],node:n.id,alive:true,revealed:false,scoutedBy:null}));
+ const airports=nodesOf(side,"airport");
+ const planes=random&&Math.random()<.5?["recon","fighter"]:["fighter","recon"];
+ airports.forEach((n,i)=>pieces.push({uid:uid+planes[i],side,type:planes[i],node:n.id,alive:true,revealed:false,scoutedBy:null}));
+ return pieces;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newGame(){
+ const om=document.getElementById("overModal");if(om)om.hidden=true;
+ G={phase:"setup",turn:"red",step:0,pieces:[...makePieces("red",false),...makePieces("blue",true)],
+    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,log:"佈陣完成後按「開始對戰」"};
+ if(settings.mode==="open")G.pieces.forEach(p=>p.revealed=true);
+ render();
+}
+function pieceAt(nodeId){return G.pieces.find(p=>p.alive&&p.node===nodeId);}
+function pieceByUid(uid){return G.pieces.find(p=>p.uid===uid);}
+
+/* ===== 合法移動 ===== */
+function legalMoves(piece){
+ if(!piece.alive||G.over)return[];
+ const T=TYPES[piece.type],from=NODES[piece.node],moves=[];
+ const seen=new Set();
+ function tryAdd(nodeId,action){
+  const key=nodeId+"|"+(action||"move");if(seen.has(key))return;seen.add(key);
+  const n=NODES[nodeId],occ=pieceAt(nodeId);
+  if(occ&&occ.side===piece.side)return;
+  if(occ&&n.kind==="camp"&&n.owner===occ.side&&T.branch==="land")return; // 行營保護
+  moves.push({piece:piece.uid,to:nodeId,action:action||"move",target:occ?occ.uid:null});
+ }
+ if(T.immobile){
+  if(piece.type==="fort"||piece.type==="aa"){
+   for(const nb of EDGES[piece.node]){const occ=pieceAt(nb);
+    if(occ&&occ.side!==piece.side&&(piece.type==="aa"?TYPES[occ.type].branch==="air":TYPES[occ.type].branch!=="land"))
+     moves.push({piece:piece.uid,to:nb,action:"shoot",target:occ.uid});}
+  }
+  return moves;
+ }
+ if(T.branch==="air"){
+  for(const n of Object.values(NODES)){
+   if(n.id===piece.node)continue;
+   if(n.gx!==from.gx&&n.gy!==from.gy)continue;
+   const occ=pieceAt(n.id);
+   if(occ&&occ.type==="flag")continue; // 軍旗在城市受防空保護，須由陸/海軍奪取
+   if(piece.type==="recon"&&occ&&occ.side!==piece.side){tryAdd(n.id,"scout");continue;}
+   if(!occ&&(n.kind==="city"))continue;
+   tryAdd(n.id,"move");
+  }
+  return moves;
+ }
+ // 陸軍/海軍/飛彈：相鄰移動
+ for(const nb of EDGES[piece.node]){
+  const n=NODES[nb],occ=pieceAt(nb);
+  if(T.branch==="land"&&n.kind==="sea"&&!occ)continue; // 陸軍不下海（只能攻擊沿海敵艦）
+  if(T.branch==="sea"&&n.kind!=="sea"&&n.kind!=="bridge"&&n.owner===piece.side&&from.kind==="sea"&&false)continue;
+  tryAdd(nb,"move");
+ }
+ // 鐵路：沿鐵路最多3格
+ if(T.branch==="land"&&RAIL[piece.node].length){
+  const dist={[piece.node]:0};let frontier=[piece.node];
+  for(let d=1;d<=3;d++){const next=[];
+   for(const cur of frontier)for(const nb of RAIL[cur]){
+    if(dist[nb]!==undefined)continue;
+    const occ=pieceAt(nb);
+    if(occ&&occ.side===piece.side){dist[nb]=99;continue;}
+    dist[nb]=d;tryAdd(nb,"move");
+    if(!occ)next.push(nb);
+   }
+   frontier=next;
+  }
+ }
+ // 飛彈遠程投射：同行/同列直線，可越子，不打城市/機場
+ if(piece.type==="missile"){
+  for(const n of Object.values(NODES)){
+   if(n.gx!==from.gx&&n.gy!==from.gy)continue;
+   if(n.kind==="city"||n.kind==="airport")continue;
+   const occ=pieceAt(n.id);
+   if(occ&&occ.side!==piece.side)tryAdd(n.id,"shoot");
+  }
+ }
+ return moves;
+}
+function allMoves(side){return G.pieces.filter(p=>p.alive&&p.side===side).flatMap(p=>legalMoves(p));}
+function aaDanger(piece,nodeId){
+ if(TYPES[piece.type].branch!=="air")return null;
+ const n=NODES[nodeId];
+ return G.pieces.find(p=>p.alive&&p.side!==piece.side&&(p.type==="aa"||p.type==="gunboat")&&p.node!==nodeId&&
+  Math.abs(NODES[p.node].gx-n.gx)+Math.abs(NODES[p.node].gy-n.gy)===1)||null;
+}
+
+/* ===== 執行移動/交戰 ===== */
+function snapshot(){return JSON.stringify({pieces:G.pieces,captured:G.captured,step:G.step,turn:G.turn,over:G.over,winner:G.winner});}
+function restore(s){const d=JSON.parse(s);G.pieces=d.pieces;G.captured=d.captured;G.step=d.step;G.turn=d.turn;G.over=d.over;G.winner=d.winner;G.selected=null;}
+function sideName(s){return s==="red"?"紅方":"藍方";}
+function killPiece(p,bySide){
+ p.alive=false;p.revealed=true;
+ if(bySide)G.captured[bySide].push(p.type);
+ if(p.type==="commander"){
+  const flag=G.pieces.find(x=>x.side===p.side&&x.type==="flag");
+  if(flag&&flag.alive){flag.revealed=true;G.log+=" 總司令陣亡，"+sideName(p.side)+"軍旗位置暴露！";}
+ }
+}
+function executeMove(mv){
+ const piece=pieceByUid(mv.piece);if(!piece||!piece.alive)return null;
+ const from=piece.node;let result=null;
+ G.step++;
+ if(mv.action==="scout"){
+  const target=pieceByUid(mv.target);
+  target.scoutedBy=piece.side;
+  G.log="🛩️ "+sideName(piece.side)+"偵察機偵察：對方是「"+TYPES[target.type].name+"」！";
+  result={kind:"scout",atk:piece,def:target};
+ }else{
+  const target=mv.target?pieceByUid(mv.target):null;
+  const danger=aaDanger(piece,mv.to);
+  if(danger&&(!target||target.uid!==danger.uid)){
+   piece.revealed=true;danger.revealed=true;
+   G.log="🎯 "+TYPES[piece.type].name+"飛越"+TYPES[danger.type].name+"上空被擊落！";
+   killPiece(piece,danger.side);
+   result={kind:"aa",atk:piece,def:danger,outcome:"def"};
+  }else if(target){
+   piece.revealed=true;target.revealed=true;
+   const outcome=battle(piece.type,target.type);
+   const aName=TYPES[piece.type].name,dName=TYPES[target.type].name;
+   if(outcome==="atk"){
+    G.log="⚔️ "+sideName(piece.side)+aName+"擊敗"+dName+"！";
+    killPiece(target,piece.side);
+    if(mv.action!=="shoot")piece.node=mv.to;
+    if(target.type==="flag")endGame(piece.side,"奪取軍旗");
+   }else if(outcome==="def"){
+    G.log="⚔️ "+sideName(piece.side)+aName+"不敵"+dName+"，陣亡。";
+    killPiece(piece,target.side);
+   }else if(outcome==="both"){
+    G.log="💥 "+aName+"與"+dName+"同歸於盡！";
+    killPiece(target,piece.side);killPiece(piece,target.side);
+   }else{
+    G.log="🤝 "+aName+"與"+dName+"不分勝負，各自退回。";
+   }
+   result={kind:"battle",atk:piece,def:target,outcome};
+  }else{
+   piece.node=mv.to;
+   if(piece.scoutedBy&&piece.scoutedBy!==piece.side)piece.scoutedBy=null;
+   G.log=sideName(piece.side)+"移動一子。";
+   result={kind:"move",atk:piece};
+  }
+ }
+ G.selected=null;
+ if(!G.over){
+  if(G.step>=300){endGame(null,"步數達300步，判定和棋");}
+  else{
+   G.turn=piece.side==="red"?"blue":"red";
+   if(allMoves(G.turn).length===0)endGame(piece.side,sideName(G.turn)+"無子可動");
+  }
+ }
+ return result;
+}
+function endGame(winner,reason){
+ G.over=true;G.winner=winner;G.phase="over";
+ const rec=JSON.parse(localStorage.getItem("sanjun_record")||'{"win":0,"lose":0,"draw":0}');
+ if(winner==="red")rec.win++;else if(winner==="blue")rec.lose++;else rec.draw++;
+ localStorage.setItem("sanjun_record",JSON.stringify(rec));
+ G.log=(winner?sideName(winner)+"獲勝！":"和棋。")+reason;
+ setTimeout(()=>{
+  document.getElementById("overEmoji").textContent=winner==="red"?"🏆":winner==="blue"?"💀":"🤝";
+  document.getElementById("overTitle").textContent=winner==="red"?"勝利！奪旗成功":winner==="blue"?"敗北…軍旗被奪":"和棋";
+  document.getElementById("overText").textContent=reason+"。共進行 "+G.step+" 步。戰績："+rec.win+" 勝 "+rec.lose+" 敗 "+rec.draw+" 和";
+  document.getElementById("overModal").hidden=false;
+ },settings.effect?1000:300);
+}
+
+/* ===== AI（不作弊：只用已揭露資訊） ===== */
+function aiKnows(p){return settings.mode==="open"||p.revealed||p.scoutedBy==="blue";}
+function aiChooseMove(){
+ const moves=allMoves("blue");if(!moves.length)return null;
+ if(settings.diff==="easy"&&Math.random()<0.55)return moves[Math.floor(Math.random()*moves.length)];
+ const flag=G.pieces.find(p=>p.side==="blue"&&p.type==="flag");
+ let best=null,bestScore=-1e9;
+ for(const mv of moves){
+  const piece=pieceByUid(mv.piece),T=TYPES[piece.type],to=NODES[mv.to];
+  let score=Math.random()*(settings.diff==="hard"?4:14);
+  score+=(to.gy-NODES[piece.node].gy)*2.2; // 向紅方推進
+  if(to.kind==="camp"&&to.owner==="blue")score+=14;
+  if(to.kind==="bridge")score+=10;
+  if(flag&&flag.alive){
+   const d=Math.abs(to.gx-NODES[flag.node].gx)+Math.abs(to.gy-NODES[flag.node].gy);
+   if(d<=2&&T.value>=55)score+=12; // 護旗
+  }
+  if(aaDanger(piece,mv.to))score-=300;
+  if(mv.action==="scout"){
+   const t=pieceByUid(mv.target);
+   score+=aiKnows(t)?-50:26;
+  }else if(mv.target){
+   const t=pieceByUid(mv.target);
+   if(aiKnows(t)){
+    if(t.type==="flag")score+=10000;
+    else{
+     const o=battle(piece.type,t.type);
+     if(o==="atk")score+=TYPES[t.type].value+18;
+     else if(o==="both")score+=TYPES[t.type].value-T.value;
+     else if(o==="def")score-=T.value+30;
+     else score-=6;
+    }
+   }else{
+    // 未知子：依自身強度估計期望值
+    const strength=T.value/100;
+    score+=strength*46-(1-strength)*T.value*0.55+6;
+    if(piece.type==="missile")score-=22; // 飛彈保留
+    if(piece.type==="fighter")score+=34;
+   }
+  }
+  if(piece.type==="missile"&&mv.action==="move")score-=4;
+  if(score>bestScore){bestScore=score;best=mv;}
+ }
+ return best;
+}
+function aiTurn(){
+ if(G.over||G.turn!=="blue")return;
+ G.busy=true;render();
+ setTimeout(()=>{
+  const mv=aiChooseMove();
+  if(mv){const r=executeMove(mv);showBattle(r);}
+  G.busy=false;render();beep(440,.06);
+ },settings.effect?650:250);
+}
+
+/* ===== 音效 ===== */
+let audioCtx=null;
+function beep(freq,dur){
+ if(!settings.sound)return;
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.value=freq;o.type="triangle";g.gain.value=.12;
+  o.connect(g);g.connect(audioCtx.destination);o.start();
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+  o.stop(audioCtx.currentTime+dur);
+ }catch(e){}
+}
+function showBattle(r){
+ if(!settings.effect||!r||r.kind==="move")return;
+ const vs=document.getElementById("battleVs"),res=document.getElementById("battleResult");
+ const a=r.atk,d=r.def;
+ vs.innerHTML='<span><span class="fig">'+TYPES[a.type].icon+'</span>'+sideName(a.side)+TYPES[a.type].name+'</span><span>VS</span>'+
+  (d?'<span><span class="fig">'+TYPES[d.type].icon+'</span>'+sideName(d.side)+TYPES[d.type].name+'</span>':'');
+ res.textContent=G.log;
+ const m=document.getElementById("battleModal");m.hidden=false;
+ beep(r.kind==="battle"?180:660,.18);
+ setTimeout(()=>{m.hidden=true;},950);
+}
+
+/* ===== 畫面 ===== */
+const $=id=>document.getElementById(id);
+function visibleToPlayer(p){
+ return p.side==="red"||settings.mode==="open"||p.revealed||p.scoutedBy==="red"||G.phase==="over";
+}
+function render(){
+ if(!G)return;
+ $("modeTitle").textContent="🎖️ 單人模式 — "+({easy:"簡單",normal:"普通",hard:"困難"})[settings.diff]+"・"+(settings.mode==="dark"?"暗棋":"明棋");
+ $("tagRed").classList.toggle("active",G.phase==="play"&&G.turn==="red");
+ $("tagBlue").classList.toggle("active",G.phase==="play"&&G.turn==="blue");
+ $("turnText").textContent=G.phase==="setup"?"佈陣中":G.over?(G.winner?sideName(G.winner)+"獲勝":"和棋"):G.turn==="red"?"▶ 輪到你了":"電腦思考中…";
+ $("turnText").style.color=G.turn==="blue"&&G.phase==="play"?"#1565c0":"#b71c1c";
+ $("stepText").textContent="步數："+G.step;
+ $("logBar").textContent=G.log;
+ for(const side of["red","blue"]){
+  $("cap"+(side==="red"?"Red":"Blue")).innerHTML=G.captured[side].map(t=>
+   '<span class="capChip '+(side==="red"?"blue":"red")+'" title="'+TYPES[t].name+'">'+TYPES[t].icon+'</span>').join("");
+ }
+ // 節點
+ const hints=G.selected?legalMoves(pieceByUid(G.selected)):[];
+ const hintMap={};hints.forEach(m=>hintMap[m.to]=m);
+ $("nodes").innerHTML=Object.values(NODES).map(n=>{
+  let cls="node "+n.kind;
+  if(hintMap[n.id])cls+=hintMap[n.id].target?" atkHint":" hint";
+  if(G.selected&&pieceByUid(G.selected).node===n.id)cls+=" selected";
+  return '<div class="'+cls+'" data-node="'+n.id+'" style="left:'+n.x+'%;top:'+n.y+'%"></div>'+
+   (n.label?'<div class="nodeLabel" style="left:'+n.x+'%;top:'+n.y+'%">'+n.label+'</div>':"");
+ }).join("");
+ // 棋子
+ $("pieces").innerHTML=G.pieces.filter(p=>p.alive).map(p=>{
+  const n=NODES[p.node],vis=visibleToPlayer(p),T=TYPES[p.type];
+  return '<div class="piece '+p.side+(p.side==="red"?" mine":"")+(vis?"":" hiddenPiece")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side==="red"?6:5)+'">'+
+   '<span class="fig">'+(vis?T.icon:(T.branch==="sea"?"⚓":T.branch==="air"?"✈️":"🎖️"))+'</span>'+
+   '<span class="base">'+(vis?T.name:"？")+'</span></div>';
+ }).join("");
+ document.querySelectorAll(".node").forEach(el=>el.onclick=()=>onNodeTap(el.dataset.node));
+ document.querySelectorAll(".piece").forEach(el=>el.onclick=ev=>{ev.stopPropagation();onPieceTap(el.dataset.uid);});
+ $("btnUndo").disabled=!G.undoSnap||G.busy||G.phase!=="play";
+ $("board").classList.toggle("flipped",settings.flipped);
+}
+function drawEdges(){
+ const lines=[];
+ for(const[id,list]of Object.entries(EDGES))for(const nb of list){
+  if(id<nb){const a=NODES[id],b=NODES[nb];
+   const rail=RAIL[id].includes(nb);
+   lines.push('<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+(rail?"#5d4037":"rgba(93,64,55,.45)")+'" stroke-width="'+(rail?.55:.3)+'" '+(rail?'stroke-dasharray="1.6 1"':"")+'/>');}
+ }
+ $("edges").innerHTML=lines.join("");
+}
+
+/* ===== 操作 ===== */
+function onPieceTap(uid){
+ const p=pieceByUid(uid);if(!p)return;
+ if(G.phase==="setup"){
+  if(p.side!=="red")return;
+  if(!G.selected){G.selected=uid;G.log="已選「"+TYPES[p.type].name+"」，點另一顆自己的棋子交換。";render();return;}
+  if(G.selected===uid){G.selected=null;render();return;}
+  const q=pieceByUid(G.selected);
+  if(zoneOf(p)===zoneOf(q)){const t=p.node;p.node=q.node;q.node=t;G.log="已交換位置。";}
+  else G.log="這兩顆棋子的佈陣區域不同，不能交換。";
+  G.selected=null;render();return;
+ }
+ if(G.phase!=="play"||G.busy||G.turn!=="red"||G.over)return;
+ if(p.side==="red"){
+  if(TYPES[p.type].immobile&&legalMoves(p).length===0){G.log="「"+TYPES[p.type].name+"」不能移動。";render();return;}
+  G.selected=G.selected===uid?null:uid;beep(700,.05);render();
+ }else if(G.selected){
+  const mv=legalMoves(pieceByUid(G.selected)).find(m=>m.to===p.node);
+  if(mv)playerMove(mv);
+ }
+}
+function zoneOf(p){
+ if(p.type==="flag")return"city";if(p.type==="fort")return"harbor";
+ if(TYPES[p.type].branch==="sea")return"anchor";
+ if(TYPES[p.type].branch==="air")return"airport";
+ return"station";
+}
+function onNodeTap(nodeId){
+ if(G.phase==="setup"){
+  const sel=G.selected?pieceByUid(G.selected):null;
+  if(sel&&sel.type==="flag"&&NODES[nodeId].kind==="city"&&!pieceAt(nodeId)){
+   sel.node=nodeId;G.selected=null;G.log="軍旗已搬到新城市。";render();
+  }
+  return;
+ }
+ if(G.phase!=="play"||G.busy||G.turn!=="red"||G.over||!G.selected)return;
+ const mv=legalMoves(pieceByUid(G.selected)).find(m=>m.to===nodeId);
+ if(mv)playerMove(mv);
+}
+function playerMove(mv){
+ G.undoSnap=snapshot();
+ const r=executeMove(mv);showBattle(r);beep(520,.07);render();
+ if(!G.over&&G.turn==="blue")aiTurn();
+}
+
+/* ===== UI 綁定 ===== */
+function bindOpt(rowId,key,attr){
+ document.querySelectorAll("#"+rowId+" button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#"+rowId+" button").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel");settings[key]=b.dataset[attr];beep(760,.05);
+ });
+}
+bindOpt("diffRow","diff","diff");bindOpt("modeRow","mode","mode");
+function showRecord(){
+ const rec=JSON.parse(localStorage.getItem("sanjun_record")||'{"win":0,"lose":0,"draw":0}');
+ $("recordLine").textContent="戰績："+rec.win+" 勝 "+rec.lose+" 敗 "+rec.draw+" 和";
+}
+$("btnStart").onclick=()=>{$("lobby").hidden=true;newGame();$("setupBar").hidden=false;};
+$("btnFormation").onclick=()=>{G.pieces=G.pieces.filter(p=>p.side!=="red").concat(makePieces("red",false));if(settings.mode==="open")G.pieces.forEach(p=>p.revealed=true);G.selected=null;render();};
+$("btnRandomFormation").onclick=()=>{G.pieces=G.pieces.filter(p=>p.side!=="red").concat(makePieces("red",true));if(settings.mode==="open")G.pieces.forEach(p=>p.revealed=true);G.selected=null;render();};
+$("btnBattle").onclick=()=>{$("setupBar").hidden=true;G.phase="play";G.turn="red";G.log="開戰！點自己的棋子，再點亮起的格子移動。";render();beep(880,.12);};
+$("btnSurrender").onclick=()=>{if(G&&G.phase==="play"&&!G.over&&confirm("確定投降認輸嗎？")){endGame("blue","紅方投降");render();}};
+$("btnRestart").onclick=()=>{$("overModal").hidden=true;$("setupBar").hidden=true;newGame();G.phase="play";G.log="新局開始，你先手！";render();};
+$("btnAgain").onclick=()=>$("btnRestart").onclick();
+$("btnLobby").onclick=()=>{$("overModal").hidden=true;$("setupBar").hidden=true;showRecord();$("lobby").hidden=false;};
+$("btnOverLobby").onclick=()=>$("btnLobby").onclick();
+$("btnUndo").onclick=()=>{if(G.undoSnap&&!G.busy){restore(G.undoSnap);G.undoSnap=null;G.log="已悔棋。";render();}};
+$("btnView").onclick=()=>{settings.flipped=!settings.flipped;$("btnView").textContent="視角："+(settings.flipped?"藍方":"紅方");render();};
+$("btnEffect").onclick=()=>{settings.effect=!settings.effect;$("btnEffect").textContent="對打演出："+(settings.effect?"開":"關");};
+$("btnSound").onclick=()=>{settings.sound=!settings.sound;$("btnSound").textContent="音效："+(settings.sound?"開":"關");};
+$("btnRules").onclick=()=>{$("rulesModal").hidden=false;};
+$("btnCloseRules").onclick=()=>{$("rulesModal").hidden=true;};
+$("rulesText").innerHTML=
+ "<b>目標</b>：奪取對方軍旗。總司令陣亡時，該方軍旗位置暴露。<br>"+
+ "<b>棋子</b>：每方30子（陸軍23、海軍5、空軍2），暗棋相碰翻開判定，勝方保持明示。<br>"+
+ "<b>官兵</b>：總司令＞兵團司令＞軍長＞師長＞團長＞營長＞連長＞排長＞騎兵＞步兵＞工兵，同級同歸於盡。<br>"+
+ "<b>武器</b>：原子炮＞坦克車＞大炮＞高射炮＞炮壘＞機關槍，武器勝官兵；飛彈、炸彈碰多數棋子同歸於盡。<br>"+
+ "<b>工兵</b>：可挖地雷、拆陷阱、勝毒氣；主動攻擊炸彈與炮壘勝。<br>"+
+ "<b>陷阱</b>勝一切（工兵除外）；<b>地雷</b>勝官兵、碰武器同歸於盡；<b>毒氣</b>勝官兵（工兵除外）。<br>"+
+ "<b>海軍</b>：主力艦＞巡洋艦＞炮艦＞驅逐艦；潛水艇勝主力艦、巡洋艦、炮艦，敗於驅逐艦；軍艦可登陸作戰（主力艦等同師長、巡洋艦等同團長、炮艦等同營長）。<br>"+
+ "<b>空軍</b>：戰鬥機勝幾乎所有棋子，但敗於高射炮與炮艦，飛越其上空會被擊落；偵察機點敵子可偵察身分不交戰。<br>"+
+ "<b>移動</b>：陸軍沿線一步、鐵路一回合最多3格、過鐵橋須停橋頭；海軍沿海路一步；飛機沿直線航線飛行。<br>"+
+ "<b>行營</b>：進駐後敵方陸軍不能侵入攻擊（飛機、飛彈除外）。<br>"+
+ "<b>飛彈</b>：可沿直線遠程投射越過棋子，不能打城市與機場；軍旗在城市受防空保護，須由陸軍或登陸海軍奪取。<br>"+
+ "<b>防僵局</b>：300步未分勝負判和；無子可動判負。";
+drawEdges();showRecord();newGame();G.phase="lobby";G.log="選擇難度與模式，開始佈陣！";render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.__game={get G(){return G;},settings,battle,legalMoves,allMoves,executeMove,aiChooseMove,newGame,NODES,TYPES,
+ startPlay(){newGame();G.phase="play";G.log="開戰！點自己的棋子，再點亮起的格子移動。";render();}};
+</script>
+</body>
+</html>
