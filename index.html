@@ -34,6 +34,7 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #board.flipped{transform:rotate(180deg)}
 #board.flipped .piece{transform:translate(-50%,-54%) rotate(180deg)}
 #board.flipped .nodeLabel{transform:translate(-50%,-50%) rotate(180deg)}
+#board.flipped #seaLabel{transform:translate(-50%,-50%) rotate(180deg)}
 .zone{position:absolute;left:0;right:0}
 #zoneBlue{top:0;height:38.75%;background:linear-gradient(180deg,#c5e1a5,#aed581)}
 #zoneSea{top:38.75%;height:22.5%;background:linear-gradient(180deg,#4fc3f7,#0288d1 60%,#0277bd)}
@@ -51,16 +52,16 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .node.hint{box-shadow:0 0 0 3px #ffeb3b,0 0 14px #ffeb3b;z-index:4}
 .node.atkHint{box-shadow:0 0 0 3px #f44336,0 0 14px #f44336;z-index:4}
 .node.selected{box-shadow:0 0 0 3px #7b1fa2,0 0 16px #ab47bc;z-index:4}
-.piece{position:absolute;transform:translate(-50%,-46%);width:54px;text-align:center;cursor:pointer;z-index:5;user-select:none;pointer-events:none}
+.piece{--fig:clamp(28px,calc(7.5dvh - 22px),43px);position:absolute;transform:translate(-50%,-46%);width:54px;text-align:center;cursor:pointer;z-index:5;user-select:none;pointer-events:none}
 .piece.bridgePiece{transform:translate(-50%,-46%) scale(.82)}
 #board.flipped .piece.bridgePiece{transform:translate(-50%,-54%) rotate(180deg) scale(.82)}
 .piece .fig{font-size:18px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));display:block}
-.piece img.fig{width:43px;height:43px;object-fit:contain;margin:0 auto;pointer-events:none}
-.piece .backShield{width:37px;height:41px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;color:#ffe082;font-weight:900;clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);border:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.piece img.fig{width:var(--fig);height:var(--fig);object-fit:contain;margin:0 auto;pointer-events:none}
+.piece .backShield{width:calc(var(--fig)*.86);height:calc(var(--fig)*.95);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;color:#ffe082;font-weight:900;clip-path:polygon(50% 0,100% 14%,100% 55%,50% 100%,0 55%,0 14%);border:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .piece.red .backShield{background:linear-gradient(180deg,#ef5350,#8e0000)}
 .piece.blue .backShield{background:linear-gradient(180deg,#42a5f5,#0d2f6b)}
-.piece .base{display:block;margin:-7px auto 0;width:45px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
-.piece .nameTag{position:absolute;left:50%;top:43px;transform:translate(-50%,-50%);font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1.15;white-space:nowrap;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none;z-index:2}
+.piece .base{display:block;margin:-7px auto 0;width:calc(var(--fig) + 2px);height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.piece .nameTag{position:absolute;left:50%;top:var(--fig);transform:translate(-50%,-50%);font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1.15;white-space:nowrap;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none;z-index:2}
 .piece.selFig img.fig,.piece.selFig .backShield{animation:bob .5s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 .piece.red .base{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
@@ -172,13 +173,13 @@ body.setupPhase #app{padding-bottom:92px}
 #setupBar .bigBtn{width:auto;flex:1;min-width:150px;margin:0;padding:9px 8px;font-size:16px;white-space:nowrap}
 @media (max-height:760px){
  #turnText{font-size:14px}.sideTag{font-size:12px}
- .piece{width:48px}.piece img.fig{width:37px;height:37px}.piece .backShield{width:32px;height:36px;font-size:17px}.piece .base{width:40px;height:13px}.piece .nameTag{font-size:8.5px;top:37px}
+ .piece{width:48px}.piece .backShield{font-size:17px}.piece .base{height:13px}.piece .nameTag{font-size:8.5px}
  #battleCard .vs img.fig{width:96px;height:96px}
  .node{width:30px;height:30px;margin:-15px 0 0 -15px}
  #btnRow button,#btnRow2 button{padding:4px 1px;font-size:12px}#logBar{min-height:21px;font-size:12px}
 }
 @media (max-height:700px){
- .piece{width:44px}.piece img.fig{width:33px;height:33px}.piece .backShield{width:29px;height:33px;font-size:15px}.piece .base{width:37px;height:12px}.piece .nameTag{font-size:8px;top:33px}
+ .piece{width:44px}.piece .backShield{font-size:15px}.piece .base{height:12px}.piece .nameTag{font-size:8px}
  .capBox{height:24px}#logBar{min-height:19px;font-size:11px}
  #btnRow button,#btnRow2 button{padding:3px 1px;font-size:12px}
  #infoBar{padding:1px 8px}.sideTag{font-size:11px}#turnText{font-size:13px}
@@ -511,6 +512,7 @@ const CHALLENGES=[
 function startChallenge(id){
  const ch=CHALLENGES.find(c=>c.id===id);if(!ch)return;
  settings.players="single";
+ document.querySelectorAll("#playersRow button").forEach(b=>b.classList.toggle("sel",b.dataset.players==="single"));
  const mk=(side,list)=>list.map(([type,node])=>({uid:side+"-"+type,side,type,node,alive:true,revealed:settings.mode==="open",scoutedBy:null}));
  gameGen++;passCallback=null;
  G={phase:"play",turn:HUMAN_SIDE,step:0,pieces:[...mk(HUMAN_SIDE,ch.blue),...mk(AI_SIDE,ch.red)],
@@ -734,17 +736,20 @@ function aiChooseMove(){
  }
  return best;
 }
-function aiTurn(){
+let aiTimer=null,aiPending=false;
+function aiTurn(waitMs){
  if(G.over||G.turn!==AI_SIDE||settings.players!=="single"||G.phase!=="play")return;
  G.busy=true;render();
  const gen=gameGen;
- setTimeout(()=>{
+ aiPending=true;clearTimeout(aiTimer);
+ aiTimer=setTimeout(()=>{
+  aiPending=false;
   if(gen!==gameGen||G.over||G.turn!==AI_SIDE||G.phase!=="play")return;
   const mv=aiChooseMove();
   let from=null;
   if(mv){from=pieceByUid(mv.piece).node;const r=executeMove(mv);showBattle(r);}
   G.busy=false;render();if(mv)animateMove(mv.piece,from);beep(440,.06);
- },settings.effect?650:250);
+ },waitMs!==undefined?waitMs:(settings.effect?650:250));
 }
 
 /* ===== 音效 ===== */
@@ -821,7 +826,9 @@ function showBattle(r){
  showBattle._t=setTimeout(()=>{if(gen===gameGen)m.hidden=true;},1850);
 }
 document.getElementById("battleModal").addEventListener("click",()=>{
- clearTimeout(showBattle._t);document.getElementById("battleModal").hidden=true;});
+ clearTimeout(showBattle._t);document.getElementById("battleModal").hidden=true;
+ if(aiPending&&G&&!G.over&&G.turn===AI_SIDE&&settings.players==="single"){clearTimeout(aiTimer);aiPending=false;aiTurn(120);}
+});
 
 /* ===== 公仔圖（assets背景載入，emoji佔位先行） ===== */
 let ART=null;
@@ -962,7 +969,7 @@ function playerMove(mv){
    $("btnView").textContent="視角："+(G.turn==="red"?"紅":"藍");
    G.busy=false;G.viewerOverride=null;G.log="輪到"+sideName(G.turn)+"，點自己的棋子移動。";render();
   });},delay);
- }else if(G.turn===AI_SIDE)aiTurn();
+ }else if(G.turn===AI_SIDE)aiTurn(settings.effect&&r&&r.kind!=="move"?1950:undefined); // 等玩家交戰演出播完，AI 再走（點掉演出會提前）
 }
 
 /* ===== 棋盤點按：先比公仔本體中心（頭/身/腳都算該子），再找最近格子 ===== */
