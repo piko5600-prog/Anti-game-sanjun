@@ -9,11 +9,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%}
+html,body{margin:0;padding:0;height:100%;max-width:100%;overflow-x:hidden}
 body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe3f2 0%,#e8f3e2 45%,#f7e8c8 100%);color:#263238;overflow:hidden}
-#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:4px 6px;gap:4px}
+#app{width:100%;max-width:520px;margin:0 auto;min-width:0;height:100dvh;display:flex;flex-direction:column;padding:4px 6px;gap:4px}
 #modeTitle{display:none}
-#infoBar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#fff8e7,#f3e2bb);border:2px solid #c9a86a;border-radius:12px;padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#infoBar{min-width:0;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#fff8e7,#f3e2bb);border:2px solid #c9a86a;border-radius:12px;padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .sideTag{font-weight:700;font-size:13px;padding:1px 7px;border-radius:10px;border:2px solid transparent;white-space:nowrap}
 .sideTag.red{color:#b71c1c}.sideTag.blue{color:#0d47a1}
 .sideTag.active{border-color:#e57373;background:#ffebee}
@@ -22,14 +22,14 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #turnText{font-weight:800;font-size:15px;white-space:nowrap;color:#b71c1c}
 #stepText{font-size:11px;white-space:nowrap;color:#6d4c41}
 #capturedRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.capBox{display:flex;align-items:center;gap:4px;background:rgba(255,248,231,.92);border:1.5px solid #d7bd8a;border-radius:10px;padding:1px 6px;height:24px;overflow:hidden}
+.capBox{min-width:0;display:flex;align-items:center;gap:4px;background:rgba(255,248,231,.92);border:1.5px solid #d7bd8a;border-radius:10px;padding:1px 6px;height:24px;overflow:hidden}
 .capBox h4{margin:0;font-size:11px;color:#6d4c41;white-space:nowrap}
-.capList{display:flex;flex-wrap:nowrap;gap:1px;overflow-x:auto;scrollbar-width:none}.capList::-webkit-scrollbar{display:none}
+.capList{min-width:0;display:flex;flex-wrap:nowrap;gap:1px;overflow-x:auto;scrollbar-width:none}.capList::-webkit-scrollbar{display:none}
 .capChip{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);color:#fff;overflow:hidden}
 .capChip img{width:19px;height:19px;object-fit:cover;object-position:top}
 .capChip.red{background:radial-gradient(circle at 35% 30%,#ef9a9a,#c62828)}
 .capChip.blue{background:radial-gradient(circle at 35% 30%,#90caf9,#1565c0)}
-#boardWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#boardWrap{flex:1;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center}
 #board{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 4px #8d6e63;background:#a5d6a7}
 #board.flipped{transform:rotate(180deg)}
 #board.flipped .piece{transform:translate(-50%,-54%) rotate(180deg)}
@@ -48,7 +48,7 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .node.harbor{background:#fff3e0;border-color:#ef6c00}
 .node.sea{background:rgba(225,245,254,.9);border-color:rgba(255,255,255,.9)}
 .node.bridge{background:#d7ccc8;border-color:#5d4037;border-radius:8px}
-.nodeLabel{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:700;color:#5d4037;pointer-events:none;z-index:3;text-align:center;line-height:1.05;text-shadow:0 0 3px #fff8e1}
+.nodeLabel{position:absolute;transform:translate(-50%,-50%);font-size:9.5px;font-weight:800;color:#4e342e;background:rgba(255,248,225,.92);border:1px solid rgba(93,64,55,.55);border-radius:999px;padding:0 4px;pointer-events:none;z-index:7;text-align:center;line-height:1.35;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .node.hint{box-shadow:0 0 0 3px #ffeb3b,0 0 14px #ffeb3b;z-index:4}
 .node.atkHint{box-shadow:0 0 0 3px #f44336,0 0 14px #f44336;z-index:4}
 .node.selected{box-shadow:0 0 0 3px #7b1fa2,0 0 16px #ab47bc;z-index:4}
@@ -61,7 +61,11 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .piece.red .backShield{background:linear-gradient(180deg,#ef5350,#8e0000)}
 .piece.blue .backShield{background:linear-gradient(180deg,#42a5f5,#0d2f6b)}
 .piece .base{display:block;margin:-7px auto 0;width:calc(var(--fig) + 2px);height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
-.piece .nameTag{position:absolute;left:50%;top:var(--fig);transform:translate(-50%,-50%);font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1.15;white-space:nowrap;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none;z-index:2}
+.piece .nameTag{position:absolute;left:50%;top:var(--fig);transform:translate(-50%,-50%);font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1.15;white-space:nowrap;color:#fff;background:rgba(20,26,20,.45);border-radius:999px;padding:1px 5px;text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none;z-index:2}
+.piece.edgeL .nameTag{transform:translate(-22%,-50%)}
+.piece.edgeR .nameTag{transform:translate(-78%,-50%)}
+#board.flipped .piece.edgeL .nameTag{transform:translate(-78%,-50%)}
+#board.flipped .piece.edgeR .nameTag{transform:translate(-22%,-50%)}
 .piece.selFig img.fig,.piece.selFig .backShield{animation:bob .5s ease-in-out infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 .piece.red .base{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
@@ -105,7 +109,10 @@ button:disabled{opacity:.45}
 #battleCard .vs .fighter .ground{width:86px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);margin-top:-14px}
 #battleCard .vs .fighter.red .ground{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
 #battleCard .vs .fighter.blue .ground{background:radial-gradient(circle at 35% 30%,#42a5f5,#0d47a1)}
-#battleCard .vs .clash{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:40px;z-index:6;opacity:0;animation:clashPop .5s ease .92s forwards}
+#battleCard .vs .clash{position:absolute;left:50%;top:46%;width:56px;height:56px;transform:translate(-50%,-50%);z-index:6;opacity:0;pointer-events:none;background:radial-gradient(circle,#fffde7 0 14%,#ffeb3b 32%,#ff9800 58%,#e65100 78%,transparent 80%);clip-path:polygon(50% 0,61% 32%,88% 12%,72% 40%,100% 50%,72% 60%,88% 88%,61% 68%,50% 100%,39% 68%,12% 88%,28% 60%,0 50%,28% 40%,12% 12%,39% 32%);filter:drop-shadow(0 2px 5px rgba(0,0,0,.45));animation:clashPop .5s ease .92s forwards}
+#battleCard .vs .clash.double{width:92px;background:radial-gradient(circle at 28% 50%,#fffde7 0 10%,#ffeb3b 24%,#ff9800 42%,transparent 55%),radial-gradient(circle at 72% 50%,#fffde7 0 10%,#ffeb3b 24%,#ff5722 42%,transparent 55%)}
+#battleCard .vs .clash.calm{background:radial-gradient(circle,transparent 52%,rgba(129,199,132,.9) 58%,rgba(46,125,50,.95) 72%,transparent 80%);clip-path:none;border-radius:50%}
+#battleCard .vs .clash.scan{background:radial-gradient(circle,rgba(41,182,246,.25) 0 30%,transparent 32%),repeating-radial-gradient(circle,transparent 0 9px,rgba(41,182,246,.95) 10px 12px);clip-path:none;border-radius:50%;border:2px solid #29b6f6}
 @keyframes clashPop{0%{transform:translate(-50%,-50%) scale(.3) rotate(-20deg);opacity:0}55%{transform:translate(-50%,-50%) scale(1.6) rotate(8deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15);opacity:1}}
 #battleCard .vs .atkIn{animation:atkIn .38s ease}
 #battleCard .vs .defIn{animation:defIn .38s ease}
@@ -121,7 +128,13 @@ button:disabled{opacity:.45}
 #battleCard .vs .diveL{animation:diveL .7s ease .3s}
 @keyframes diveL{0%,100%{transform:translate(0,0)}45%{transform:translate(-42px,-26px) rotate(-10deg)}70%{transform:translate(-30px,4px)}}
 /* 投射物 */
-#battleCard .vs .proj{position:absolute;top:36%;font-size:30px;z-index:5;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#battleCard .vs .proj{position:absolute;top:44%;z-index:5;opacity:0;pointer-events:none;width:26px;height:9px;border-radius:999px;background:linear-gradient(90deg,#fff59d,#ff9800);box-shadow:0 0 9px rgba(255,152,0,.9),0 2px 3px rgba(0,0,0,.4)}
+#battleCard .vs .proj.fx-shell{width:30px;height:12px;background:linear-gradient(180deg,#ffe082,#ef6c00);clip-path:polygon(0 18%,68% 18%,100% 50%,68% 82%,0 82%,10% 50%)}
+#battleCard .vs .proj.fx-missile{width:38px;height:15px;background:linear-gradient(180deg,#eceff1,#78909c);clip-path:polygon(0 6%,22% 26%,70% 26%,100% 50%,70% 74%,22% 74%,0 94%,10% 50%)}
+#battleCard .vs .proj.fx-gas{width:38px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 40%,rgba(220,237,200,.95),rgba(104,159,56,.9) 58%,rgba(51,105,30,.75));box-shadow:0 0 12px rgba(104,159,56,.8)}
+#battleCard .vs .proj.fx-fire{width:30px;height:18px;border-radius:50%;background:radial-gradient(circle at 28% 50%,#fff59d,#ff9800 55%,#e65100)}
+#battleCard .vs .proj.fx-torpedo{width:34px;height:11px;background:linear-gradient(180deg,#b0bec5,#455a64);clip-path:polygon(0 12%,16% 32%,74% 32%,100% 50%,74% 68%,16% 68%,0 88%,8% 50%)}
+#battleCard .vs .proj.fx-spark{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fffde7 0 22%,#ffeb3b 48%,transparent 72%)}
 #battleCard .vs .proj.flyR{left:30%;animation:flyR .48s ease-in .58s forwards}
 #battleCard .vs .proj.flyL{right:30%;animation:flyL .48s ease-in .58s forwards}
 @keyframes flyR{0%{opacity:0;transform:translate(0,0) scale(.6)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translate(118px,10px) scale(1.25)}}
@@ -130,14 +143,14 @@ button:disabled{opacity:.45}
 #battleCard .vs .proj.arcL{right:30%;animation:arcL .55s ease-in .52s forwards}
 @keyframes arcR{0%{opacity:0;transform:translate(0,0) rotate(35deg)}15%{opacity:1}50%{transform:translate(58px,-52px) rotate(80deg)}100%{opacity:0;transform:translate(120px,12px) rotate(130deg) scale(1.2)}}
 @keyframes arcL{0%{opacity:0;transform:translate(0,0) rotate(-35deg) scaleX(-1)}15%{opacity:1}50%{transform:translate(-58px,-52px) rotate(-80deg) scaleX(-1)}100%{opacity:0;transform:translate(-120px,12px) rotate(-130deg) scale(1.2) scaleX(-1)}}
-#battleCard .vs .muzzle{position:absolute;top:30%;font-size:34px;z-index:5;opacity:0;pointer-events:none}
+#battleCard .vs .muzzle{position:absolute;top:40%;width:38px;height:38px;z-index:5;opacity:0;pointer-events:none;background:radial-gradient(circle,#fffde7 0 16%,#ffeb3b 36%,#ff9800 62%,transparent 74%);clip-path:polygon(50% 0,62% 34%,92% 14%,70% 42%,100% 50%,70% 58%,92% 86%,62% 66%,50% 100%,38% 66%,8% 86%,30% 58%,0 50%,30% 42%,8% 14%,38% 34%)}
 #battleCard .vs .muzzle.mR{left:31%;animation:muzzlePop .3s ease .55s}
 #battleCard .vs .muzzle.mL{right:31%;animation:muzzlePop .3s ease .55s}
 @keyframes muzzlePop{0%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(1)}}
 /* 受擊/格擋/倒下/勝利 */
 #battleCard .vs .hitShake{animation:hitShake .5s ease .95s}
 @keyframes hitShake{0%,100%{transform:translateX(0)}20%{transform:translateX(7px) rotate(2deg)}45%{transform:translateX(-6px) rotate(-2deg)}70%{transform:translateX(4px)}}
-#battleCard .vs .blockFx{position:absolute;top:22%;font-size:44px;z-index:6;opacity:0;pointer-events:none}
+#battleCard .vs .blockFx{position:absolute;top:36%;width:42px;height:50px;z-index:6;opacity:0;pointer-events:none;background:linear-gradient(180deg,#bbdefb,#42a5f5 45%,#1565c0);clip-path:polygon(50% 0,100% 12%,100% 52%,50% 100%,0 52%,0 12%);filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
 #battleCard .vs .blockFx.bR{right:26%;animation:blockPop .55s ease .88s forwards}
 #battleCard .vs .blockFx.bL{left:26%;animation:blockPop .55s ease .88s forwards}
 @keyframes blockPop{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
@@ -153,7 +166,7 @@ button:disabled{opacity:.45}
 @keyframes retreatR{to{transform:translateX(18px)}}
 #battleCard .vs .retreatL{animation:retreatL .5s ease .95s forwards}
 @keyframes retreatL{to{transform:translateX(-18px)}}
-#battleCard .vs .scanFx{position:absolute;left:34%;top:26%;font-size:36px;z-index:5;opacity:0;animation:scanPop .8s ease .45s forwards}
+#battleCard .vs .scanFx{position:absolute;left:42%;top:34%;width:52px;height:52px;border:3px solid #29b6f6;border-radius:50%;background:radial-gradient(circle,rgba(41,182,246,.28) 0 26%,transparent 28%),repeating-radial-gradient(circle,transparent 0 10px,rgba(41,182,246,.9) 11px 13px);box-shadow:0 0 14px rgba(41,182,246,.75);z-index:5;opacity:0;pointer-events:none;animation:scanPop .8s ease .45s forwards}
 @keyframes scanPop{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
 #battleCard .vs .nameTag{padding:2px 12px;border-radius:999px;color:#fff;font-size:15px;box-shadow:0 2px 5px rgba(0,0,0,.35)}
 #battleCard .vs .nameTag.red{background:#c62828}#battleCard .vs .nameTag.blue{background:#1565c0}
@@ -809,19 +822,19 @@ function fighterHtml(p,cls,role,dir){
 }
 /* 依兵種的攻擊演出：投射物與動作 */
 function attackFx(type){
- if(type==="missile")return{proj:"🚀",arc:true};
- if(type==="bomb")return{proj:"💣",arc:true};
- if(type==="gas")return{proj:"☁️",arc:true};
- if(type==="atomic")return{proj:"☄️",arc:true};
- if(type==="tank"||type==="cannon"||type==="fort")return{proj:"💥"};
- if(type==="aa")return{proj:"🎯"};
- if(type==="fighter")return{proj:"💥",dive:true};
- if(type==="recon")return{proj:"🔭",dive:true};
- if(type==="submarine")return{proj:"🐋"};
- if(TYPES[type].kind==="ship")return{proj:"💥"};
- if(type==="engineer")return{proj:"🔧"};
- if(type==="mine"||type==="trap")return{proj:"💥"};
- return{proj:"🔥"}; // 官兵/機關槍開火
+ if(type==="missile")return{fx:"fx-missile",arc:true};
+ if(type==="bomb")return{fx:"fx-shell",arc:true};
+ if(type==="gas")return{fx:"fx-gas",arc:true};
+ if(type==="atomic")return{fx:"fx-missile",arc:true};
+ if(type==="tank"||type==="cannon"||type==="fort")return{fx:"fx-shell"};
+ if(type==="aa")return{fx:"fx-spark"};
+ if(type==="fighter")return{fx:"fx-fire",dive:true};
+ if(type==="recon")return{fx:"fx-spark",dive:true};
+ if(type==="submarine")return{fx:"fx-torpedo"};
+ if(TYPES[type].kind==="ship")return{fx:"fx-shell"};
+ if(type==="engineer")return{fx:"fx-spark"};
+ if(type==="mine"||type==="trap")return{fx:"fx-fire"};
+ return{fx:"fx-bullet"}; // 官兵/機關槍開火
 }
 let frameTimers=[];
 function setFrame(dir,i,mirror){const el=document.querySelector('[data-fighter="'+dir+'"]');if(!el)return;el.style.backgroundPosition=framePos(i);el.classList.toggle("mirror",!!mirror);}
@@ -843,28 +856,28 @@ function showBattle(r){
  const branch=TYPES[a.type].branch==="sea"||(d&&TYPES[d.type].branch==="sea")?"sea":
    TYPES[a.type].branch==="air"||(d&&TYPES[d.type].branch==="air")?"sky":"land";
  vs.className="vs"+(branch==="land"?"":" "+branch);
- let aCls="atkIn",dCls="defIn",fx="",mid="💥";
+ let aCls="atkIn",dCls="defIn",fx="",midCls="";
  const fxFor=(p,dir)=>{const f=attackFx(p.type);
-   return '<span class="muzzle '+(dir==="R"?"mR":"mL")+'">💥</span>'+
-    '<span class="proj '+(f.arc?(dir==="R"?"arcR":"arcL"):(dir==="R"?"flyR":"flyL"))+'">'+f.proj+'</span>';};
+   return '<span class="muzzle '+(dir==="R"?"mR":"mL")+'"></span>'+
+    '<span class="proj '+f.fx+' '+(f.arc?(dir==="R"?"arcR":"arcL"):(dir==="R"?"flyR":"flyL"))+'"></span>';};
  const moveCls=(p,dir)=>attackFx(p.type).dive?(dir==="R"?"diveR":"diveL"):(dir==="R"?"lungeR":"lungeL");
  if(r.kind==="scout"){
-  aCls+=" diveR";mid="🔭";fx='<span class="scanFx">🔭</span>';
+  aCls+=" diveR";midCls=" scan";fx='<span class="scanFx"></span>';
  }else if(r.outcome==="atk"){
   aCls+=" "+moveCls(a,"R")+" win";dCls+=" hitShake "+(TYPES[d.type].branch==="air"?"spinFall":"fallR");
   fx=fxFor(a,"R");
  }else if(r.outcome==="def"){
   // 防禦方格擋並反擊，攻擊方倒下（飛機被擊落旋轉墜落）
   dCls+=" "+moveCls(d,"L")+" win";aCls+=" hitShake "+(TYPES[a.type].branch==="air"?"spinFall":"fallL");
-  fx='<span class="blockFx bR">🛡️</span>'+fxFor(d,"L");
+  fx='<span class="blockFx bR"></span>'+fxFor(d,"L");
  }else if(r.outcome==="both"){
-  aCls+=" "+moveCls(a,"R")+" fallL";dCls+=" "+moveCls(d,"L")+" fallR";mid="💥💥";
+  aCls+=" "+moveCls(a,"R")+" fallL";dCls+=" "+moveCls(d,"L")+" fallR";midCls=" double";
   fx=fxFor(a,"R")+fxFor(d,"L");
- }else{ // none：攻擊被擋下，雙方退回
-  aCls+=" "+moveCls(a,"R")+" retreatL";dCls+=" retreatR";mid="🤝";
-  fx='<span class="blockFx bR">🛡️</span>'+fxFor(a,"R");
+  }else{ // none：攻擊被擋下，雙方退回
+  aCls+=" "+moveCls(a,"R")+" retreatL";dCls+=" retreatR";midCls=" calm";
+  fx='<span class="blockFx bR"></span>'+fxFor(a,"R");
  }
- vs.innerHTML=fighterHtml(a,aCls,"攻擊部隊","R")+fx+'<span class="clash">'+mid+'</span>'+(d?fighterHtml(d,dCls,"被攻擊部隊","L"):"");
+ vs.innerHTML=fighterHtml(a,aCls,"攻擊部隊","R")+fx+'<span class="clash'+midCls+'"></span>'+(d?fighterHtml(d,dCls,"被攻擊部隊","L"):"");
  scheduleFrames(r);
  res.textContent=G.log;
  const m=document.getElementById("battleModal");m.hidden=false;
@@ -930,13 +943,14 @@ function render(){
   let cls="node "+n.kind;
   if(hintMap[n.id])cls+=hintMap[n.id].target?" atkHint":" hint";
   if(G.selected&&pieceByUid(G.selected).node===n.id)cls+=" selected";
+  const ldx=n.x<15?17:(n.x>85?-17:15),ldy=n.y<12?16:(n.y>88?-16:-15);
   return '<div class="'+cls+'" data-node="'+n.id+'" style="left:'+n.x+'%;top:'+n.y+'%"></div>'+
-   (n.label?'<div class="nodeLabel" style="left:'+n.x+'%;top:'+n.y+'%">'+n.label+'</div>':"");
+   (n.label?'<div class="nodeLabel" style="left:calc('+n.x+'% + '+ldx+'px);top:calc('+n.y+'% + '+ldy+'px)">'+n.label+'</div>':"");
  }).join("");
  // 棋子
  $("pieces").innerHTML=G.pieces.filter(p=>p.alive).map(p=>{
   const n=NODES[p.node],vis=visibleToPlayer(p),T=TYPES[p.type];
-  return '<div class="piece '+p.side+(p.side===viewer()?" mine":"")+(vis?"":" hiddenPiece")+(n.kind==="bridge"?" bridgePiece":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side===viewer()?6:5)+'">'+
+  return '<div class="piece '+p.side+(p.side===viewer()?" mine":"")+(vis?"":" hiddenPiece")+(n.kind==="bridge"?" bridgePiece":"")+(n.x<=10?" edgeL":n.x>=90?" edgeR":"")+(G.selected===p.uid?" selFig":"")+'" data-uid="'+p.uid+'" style="left:'+n.x+'%;top:'+n.y+'%;z-index:'+(p.side===viewer()?6:5)+'">'+
    figHtml(p,vis)+'<span class="base"></span>'+
    (vis?'<span class="nameTag">'+T.name+'</span>':"")+'</div>';
  }).join("");
@@ -1148,7 +1162,7 @@ $("rulesText").innerHTML=
  "<b>陷阱</b>勝一切（工兵除外）；<b>地雷</b>勝官兵、碰武器同歸於盡；<b>毒氣</b>勝官兵（工兵除外）。<br>"+
  "<b>海軍</b>：主力艦＞巡洋艦＞炮艦＞驅逐艦；潛水艇勝主力艦、巡洋艦、炮艦，敗於驅逐艦；軍艦可登陸作戰（主力艦等同師長、巡洋艦等同團長、炮艦等同營長）。<br>"+
  "<b>空軍</b>：戰鬥機勝幾乎所有棋子，但敗於高射炮與炮艦，飛越其上空會被擊落；偵察機點敵子可偵察身分不交戰。<br>"+
- "<b>移動</b>：陸軍沿線一步、鐵路一回合最多3格、過鐵橋須停橋頭；海軍沿海路一步；飛機沿直線航線飛行。<br>"+
+ "<b>移動</b>：陸軍沿線一步、鐵路一回合最多3格，左右鐵橋是鐵路節點，可沿鐵路通過或停在橋上；海軍沿海路一步；飛機沿直線航線飛行。<br>"+
  "<b>行營</b>：進駐後敵方陸軍不能侵入攻擊（飛機、飛彈除外）。<br>"+
  "<b>飛彈</b>：可沿直線遠程投射越過棋子，不能打城市與機場；軍旗在城市受防空保護，須由陸軍或登陸海軍奪取。<br>"+
  "<b>防僵局</b>：300步未分勝負判和；無子可動判負。";
