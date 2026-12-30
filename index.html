@@ -94,6 +94,12 @@ button:disabled{opacity:.45}
 #battleCard .vs.sky{background:linear-gradient(180deg,#81d4fa 0%,#e1f5fe 70%,#c5e1a5 100%)}
 #battleCard .vs .fig{font-size:64px;display:block;line-height:1.1}
 #battleCard .vs img.fig{width:118px;height:118px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
+#battleCard .vs .frameFig{display:block;width:132px;height:132px;margin:0 auto;background-size:400% 200%;background-repeat:no-repeat;filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
+#battleCard .vs .frameFig.mirror{transform:scaleX(-1)}
+#boardMap{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .6s;pointer-events:none}
+#board.hasMap #boardMap{opacity:1}
+#board.hasMap .zone,#board.hasMap #seaLabel{opacity:0}
+#board.hasMap .node{background:rgba(255,248,225,.35);border-color:rgba(93,64,55,.35)}
 #battleCard .vs .fighter{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:42%}
 #battleCard .vs .fighter .ground{width:86px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);margin-top:-14px}
 #battleCard .vs .fighter.red .ground{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
@@ -199,6 +205,7 @@ body.setupPhase #app{padding-bottom:92px}
   <div class="capBox"><h4>藍軍吃掉</h4><div class="capList" id="capBlue"></div></div>
  </div>
  <div id="boardWrap"><div id="board">
+  <img id="boardMap" alt="">
   <div class="zone" id="zoneBlue"></div><div class="zone" id="zoneSea"></div><div class="zone" id="zoneRed"></div>
   <div id="seaLabel">海 洋</div>
   <svg id="edges" preserveAspectRatio="none" viewBox="0 0 100 100"></svg>
@@ -765,8 +772,12 @@ function beep(freq,dur){
   o.stop(audioCtx.currentTime+dur);
  }catch(e){}
 }
-function fighterHtml(p,cls,role){
- const img=artImg(p.type,p.side);
+let FRAMES={};
+function frameSrc(type,side){return FRAMES[type+"-"+side]||null;}
+function framePos(i){return ((i%4)*33.333)+"% "+(Math.floor(i/4)*100)+"%";}
+function fighterHtml(p,cls,role,dir){
+ const src=frameSrc(p.type,p.side);
+ const img=src?'<span class="fig frameFig" data-fighter="'+dir+'" style="background-image:url('+src+');background-position:'+framePos(dir==="R"?1:2)+'"></span>':artImg(p.type,p.side);
  return '<span class="fighter '+p.side+' '+cls+'">'+(img||'<span class="fig">'+TYPES[p.type].icon+'</span>')+
   '<span class="ground"></span><span class="nameTag '+p.side+'">'+sideName(p.side)+"・"+TYPES[p.type].name+'</span>'+
   '<span class="roleTag">'+role+'</span></span>';
@@ -786,6 +797,19 @@ function attackFx(type){
  if(type==="engineer")return{proj:"🔧"};
  if(type==="mine"||type==="trap")return{proj:"💥"};
  return{proj:"🔥"}; // 官兵/機關槍開火
+}
+let frameTimers=[];
+function setFrame(dir,i,mirror){const el=document.querySelector('[data-fighter="'+dir+'"]');if(!el)return;el.style.backgroundPosition=framePos(i);el.classList.toggle("mirror",!!mirror);}
+function scheduleFrames(r){
+ frameTimers.forEach(clearTimeout);frameTimers=[];
+ const at=(ms,fn)=>frameTimers.push(setTimeout(fn,ms));
+ const atkSeq=()=>{at(340,()=>setFrame("R",3,false));at(600,()=>setFrame("R",4,false));at(1080,()=>setFrame("R",5,false));at(1400,()=>setFrame("R",1,false));};
+ const defCounter=()=>{at(340,()=>setFrame("L",6,false));at(700,()=>setFrame("L",3,true));at(950,()=>setFrame("L",4,true));at(1250,()=>setFrame("L",5,true));at(1500,()=>setFrame("L",2,false));};
+ if(r.kind==="scout"){at(340,()=>setFrame("R",3,false));at(650,()=>setFrame("R",4,false));at(1050,()=>setFrame("R",5,false));at(1400,()=>setFrame("R",1,false));}
+ else if(r.outcome==="atk"){atkSeq();at(600,()=>setFrame("L",6,false));at(950,()=>setFrame("L",7,false));}
+ else if(r.outcome==="def"){at(340,()=>setFrame("R",3,false));at(600,()=>setFrame("R",4,false));defCounter();at(1100,()=>setFrame("R",7,false));}
+ else if(r.outcome==="both"){at(340,()=>{setFrame("R",3,false);setFrame("L",3,true);});at(600,()=>{setFrame("R",4,false);setFrame("L",4,true);});at(1000,()=>{setFrame("R",7,false);setFrame("L",7,false);});}
+ else{atkSeq();at(600,()=>setFrame("L",6,false));at(1250,()=>setFrame("L",2,false));}
 }
 function showBattle(r){
  if(!settings.effect||!r||r.kind==="move")return;
@@ -815,7 +839,8 @@ function showBattle(r){
   aCls+=" "+moveCls(a,"R")+" retreatL";dCls+=" retreatR";mid="🤝";
   fx='<span class="blockFx bR">🛡️</span>'+fxFor(a,"R");
  }
- vs.innerHTML=fighterHtml(a,aCls,"⚔️ 攻擊方")+fx+'<span class="clash">'+mid+'</span>'+(d?fighterHtml(d,dCls,"🛡️ 防禦方"):"");
+ vs.innerHTML=fighterHtml(a,aCls,"⚔️ 攻擊方","R")+fx+'<span class="clash">'+mid+'</span>'+(d?fighterHtml(d,dCls,"🛡️ 防禦方","L"):"");
+ scheduleFrames(r);
  res.textContent=G.log;
  const m=document.getElementById("battleModal");m.hidden=false;
  if(r.kind==="scout"){beep(990,.12);setTimeout(()=>beep(1320,.12),450);}
@@ -826,6 +851,7 @@ function showBattle(r){
  showBattle._t=setTimeout(()=>{if(gen===gameGen)m.hidden=true;},1850);
 }
 document.getElementById("battleModal").addEventListener("click",()=>{
+ frameTimers.forEach(clearTimeout);frameTimers=[];
  clearTimeout(showBattle._t);document.getElementById("battleModal").hidden=true;
  if(aiPending&&G&&!G.over&&G.turn===AI_SIDE&&settings.players==="single"){clearTimeout(aiTimer);aiPending=false;aiTurn(120);}
 });
@@ -835,6 +861,10 @@ let ART=null;
 (function(){const sc=document.createElement("script");sc.src="assets.js";sc.async=true;
  sc.onload=()=>{ART=window.SANJUN_ART||null;if(G)render();};
  sc.onerror=()=>{};document.head.appendChild(sc);})();
+(function(){for(const f of["board.js","frames-blue.js","frames-red.js"]){const sc=document.createElement("script");sc.src=f;sc.async=true;
+ sc.onload=()=>{if(window.SANJUN_MAP){const m=document.getElementById("boardMap");if(m){m.src=window.SANJUN_MAP;document.getElementById("board").classList.add("hasMap");}}
+  FRAMES=Object.assign({},window.SANJUN_FRAMES_BLUE||{},window.SANJUN_FRAMES_RED||{});};
+ sc.onerror=()=>{};document.head.appendChild(sc);}})();
 function artImg(type,side,cls){
  const src=ART&&ART[type+"-"+side];
  return src?'<img class="'+(cls||"fig")+'" src="'+src+'" alt="">':null;
