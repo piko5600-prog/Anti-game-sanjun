@@ -1,5 +1,5 @@
 // 三軍棋：陸海空大作戰 — 離線快取
-const CACHE_NAME = 'sanjun-v10';
+const CACHE_NAME = 'sanjun-v11';
 const NAV_TIMEOUT_MS = 2500;
 const NAV_NOCACHE_TIMEOUT_MS = 20000;
 const FALLBACK_HTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fallback</title></head>'
@@ -15,7 +15,10 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './assets.js'
+  './assets.js',
+  './board.js',
+  './frames-blue.js',
+  './frames-red.js'
 ];
 
 self.addEventListener('install', (event) => {
