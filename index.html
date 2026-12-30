@@ -172,6 +172,30 @@ button:disabled{opacity:.45}
 #battleCard .vs .nameTag.red{background:#c62828}#battleCard .vs .nameTag.blue{background:#1565c0}
 #battleCard .vs .roleTag{font-size:12px;color:#37474f;background:rgba(255,255,255,.85);padding:1px 8px;border-radius:999px}
 #recordLine{font-size:14px;color:#6d4c41}
+.lobbyIcon{font-size:54px;line-height:1.1}
+#lobby{padding:8px}
+#lobby .card{max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-height:800px){
+ #lobby .card{padding:12px 16px}
+ .lobbyIcon{font-size:34px}
+ #lobby .card h1{font-size:28px;margin:2px 0}
+ #lobby .card h2{font-size:18px;margin:2px 0 6px}
+ #lobby .card .sub{margin:4px 0 8px;line-height:1.45;font-size:14px}
+ #lobby .optRow{margin:6px 0;gap:6px}
+ #lobby .optRow button{padding:8px 12px}
+ #lobby .bigBtn{padding:11px;font-size:17px;margin-top:8px}
+ #recordLine{margin:6px 0 0}
+}
+@media (max-height:680px){
+ #lobby .card{padding:8px 14px}
+ .lobbyIcon{font-size:24px}
+ #lobby .card h1{font-size:24px}
+ #lobby .card h2{font-size:16px;margin:0 0 4px}
+ #lobby .card .sub{font-size:13px;line-height:1.35;margin:2px 0 6px}
+ #lobby .optRow{margin:4px 0}
+ #lobby .optRow button{padding:6px 10px;font-size:13px}
+ #lobby .bigBtn{padding:9px;font-size:16px;margin-top:6px}
+}
 .dexGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .dexItem{background:#fff8e7;border:1.5px solid #d7bd8a;border-radius:12px;padding:6px 2px}
 .dexItem img{width:56px;height:56px;object-fit:contain}
@@ -213,7 +237,9 @@ body.setupPhase #app{padding-bottom:92px}
 #battleCard .vs .panelHead{display:flex;justify-content:space-between;align-items:center;width:100%}
 #battleCard .vs .panelHead .roleTag{background:#d8e6c3;color:#263026;font-weight:900;border:1px solid #141a14;border-radius:3px;padding:1px 8px}
 #battleCard .vs .fighter.red .panelHead .roleTag{background:#e8b4a8}
-#battleCard .vs .flagChip{font-size:15px;background:#1c261c;border:1px solid #7d8f74;border-radius:3px;padding:0 6px}
+#battleCard .vs .flagChip{width:16px;height:16px;border-radius:50%;border:2px solid #e8f0d8;box-shadow:0 1px 3px rgba(0,0,0,.5);flex:0 0 auto}
+#battleCard .vs .flagChip.blue{background:radial-gradient(circle at 35% 30%,#90caf9,#1565c0)}
+#battleCard .vs .flagChip.red{background:radial-gradient(circle at 35% 30%,#ef9a9a,#c62828)}
 #battleCard .vs .nameTag{width:100%;white-space:nowrap;border-radius:3px;border:1px solid #141a14;font-size:16px;padding:3px 4px;letter-spacing:2px}
 #battleCard .vs .scene{position:relative;width:100%;height:148px;overflow:hidden;border:2px solid #141a14;box-shadow:inset 0 0 0 2px #7d8f74;background:linear-gradient(180deg,#cfe4ee 0 52%,#8fae6d 53%,#6d8f4f 100%)}
 #battleCard .vs.sea .scene{background:linear-gradient(180deg,#cfe4ee 0 45%,#3d9bc4 46%,#1668a0 100%)}
@@ -264,7 +290,7 @@ body.setupPhase #app{padding-bottom:92px}
 
 <div class="overlay" id="lobby">
  <div class="card">
-  <div style="font-size:54px">🎖️⚓✈️</div>
+  <div class="lobbyIcon">🎖️⚓✈️</div>
   <h1>三軍棋</h1><h2>陸海空大作戰</h2>
   <p class="sub">每方 30 子：陸軍 23＋海軍 5＋空軍 2<br>暗棋相碰翻開判定，<b>奪取對方軍旗</b>獲勝！<br>單人模式你固定是<b>藍軍・美國</b>（下方），對手是紅軍・俄軍（上方）。</p>
   <div>對戰方式</div>
@@ -323,7 +349,7 @@ body.setupPhase #app{padding-bottom:92px}
 </div>
 
 <div class="overlay" id="battleModal" hidden>
- <div class="card" id="battleCard"><h2>⚔️ 交戰！</h2><div class="vs" id="battleVs"></div><p class="sub" id="battleResult"></p></div>
+ <div class="card" id="battleCard"><h2>交戰！</h2><div class="vs" id="battleVs"></div><p class="sub" id="battleResult"></p></div>
 </div>
 
 <div class="overlay" id="overModal" hidden>
@@ -531,7 +557,7 @@ function newGame(){
  const duo=settings.players==="duo";
  settings.flipped=!duo;const bv=document.getElementById("btnView");if(bv)bv.textContent="視角："+(duo?"紅":"藍");
  G={phase:"setup",turn:duo?"red":HUMAN_SIDE,step:0,pieces:duo?[...makePieces("red",false),...makePieces("blue",true)]:[...makePieces(HUMAN_SIDE,false),...makePieces(AI_SIDE,true)],
-    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,setupSide:duo?"red":HUMAN_SIDE,challenge:null,moveLimit:0,viewerOverride:null,log:(duo?"":"你是藍軍・美國。")+"佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。"};
+    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,known:{},busy:false,setupSide:duo?"red":HUMAN_SIDE,challenge:null,moveLimit:0,viewerOverride:null,log:(duo?"":"你是藍軍・美國。")+"佈陣：點兩顆自己的棋子交換，軍旗點空城市搬家。"};
  if(settings.mode==="open")G.pieces.forEach(p=>p.revealed=true);
  render();
 }
@@ -559,7 +585,7 @@ function startChallenge(id){
  const mk=(side,list)=>list.map(([type,node])=>({uid:side+"-"+type,side,type,node,alive:true,revealed:settings.mode==="open",scoutedBy:null}));
  gameGen++;passCallback=null;
  G={phase:"play",turn:HUMAN_SIDE,step:0,pieces:[...mk(HUMAN_SIDE,ch.blue),...mk(AI_SIDE,ch.red)],
-    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,busy:false,
+    selected:null,captured:{red:[],blue:[]},over:false,winner:null,undoSnap:null,known:{},busy:false,
     setupSide:HUMAN_SIDE,challenge:ch.id,moveLimit:ch.limit,viewerOverride:null,
     log:"🧩 "+ch.name+"：你是藍軍・美國，"+ch.limit+" 步內奪紅軍軍旗！"+ch.desc};
  settings.flipped=true;$("btnView").textContent="視角：藍";
@@ -647,8 +673,10 @@ function aaDanger(piece,nodeId){
 }
 
 /* ===== 執行移動/交戰 ===== */
+function recordIntel(){if(!G.known)G.known={};for(const p of G.pieces){const k=G.known[p.uid]||(G.known[p.uid]={});if(p.revealed)k.revealed=true;if(p.scoutedBy)k.scoutedBy=p.scoutedBy;}}
 function snapshot(){return JSON.stringify({pieces:G.pieces,captured:G.captured,step:G.step,turn:G.turn,over:G.over,winner:G.winner});}
-function restore(s){const d=JSON.parse(s);G.pieces=d.pieces;G.captured=d.captured;G.step=d.step;G.turn=d.turn;G.over=d.over;G.winner=d.winner;G.selected=null;}
+function restore(s){recordIntel();const d=JSON.parse(s);G.pieces=d.pieces;G.captured=d.captured;G.step=d.step;G.turn=d.turn;G.over=d.over;G.winner=d.winner;G.selected=null;
+ for(const p of G.pieces){const k=G.known&&G.known[p.uid];if(k){if(k.revealed)p.revealed=true;if(k.scoutedBy)p.scoutedBy=k.scoutedBy;}}}
 function sideName(s){return s==="red"?"紅軍":"藍軍";}
 function killPiece(p,bySide){
  p.alive=false;p.revealed=true;
@@ -666,14 +694,14 @@ function executeMove(mv){
  if(mv.action==="scout"){
   const target=pieceByUid(mv.target);
   target.scoutedBy=piece.side;
-  G.log="🛩️ "+sideName(piece.side)+"偵察機偵察：對方是「"+TYPES[target.type].name+"」！";
+  G.log=sideName(piece.side)+"偵察機偵察：對方是「"+TYPES[target.type].name+"」！";
   result={kind:"scout",atk:piece,def:target};
  }else{
   const target=mv.target?pieceByUid(mv.target):null;
   const danger=aaDanger(piece,mv.to);
   if(danger&&(!target||target.uid!==danger.uid)){
    piece.revealed=true;danger.revealed=true;
-   G.log="🎯 "+TYPES[piece.type].name+"飛越"+TYPES[danger.type].name+"上空被擊落！";
+   G.log=TYPES[piece.type].name+"飛越"+TYPES[danger.type].name+"上空被擊落！";
    killPiece(piece,danger.side);
    result={kind:"aa",atk:piece,def:danger,outcome:"def"};
   }else if(target){
@@ -681,18 +709,18 @@ function executeMove(mv){
    const outcome=battle(piece.type,target.type);
    const aName=TYPES[piece.type].name,dName=TYPES[target.type].name;
    if(outcome==="atk"){
-    G.log="⚔️ "+sideName(piece.side)+aName+"擊敗"+dName+"！";
+    G.log=sideName(piece.side)+aName+"擊敗"+dName+"！";
     killPiece(target,piece.side);
     if(mv.action!=="shoot")piece.node=mv.to;
     if(target.type==="flag")endGame(piece.side,"奪取軍旗");
    }else if(outcome==="def"){
-    G.log="⚔️ "+sideName(piece.side)+aName+"不敵"+dName+"，陣亡。";
+    G.log=sideName(piece.side)+aName+"不敵"+dName+"，陣亡。";
     killPiece(piece,target.side);
    }else if(outcome==="both"){
-    G.log="💥 "+aName+"與"+dName+"同歸於盡！";
+    G.log=aName+"與"+dName+"同歸於盡！";
     killPiece(target,piece.side);killPiece(piece,target.side);
    }else{
-    G.log="🤝 "+aName+"與"+dName+"不分勝負，各自退回。";
+    G.log=aName+"與"+dName+"不分勝負，各自退回。";
    }
    result={kind:"battle",atk:piece,def:target,outcome};
   }else{
@@ -711,9 +739,10 @@ function executeMove(mv){
    if(allMoves(G.turn).length===0)endGame(piece.side,sideName(G.turn)+"無子可動");
   }
  }
+ recordIntel();
  return result;
 }
-function endGame(winner,reason){
+function endGame(winner,reason,immediate){
  G.over=true;G.winner=winner;G.phase="over";
  const rec=getRecord();
  if(settings.players==="single"&&!G.challenge){
@@ -731,7 +760,7 @@ function endGame(winner,reason){
   document.getElementById("overTitle").textContent=G.challenge?(winner===HUMAN_SIDE?"🧩 挑戰成功！":"🧩 挑戰失敗"):settings.players==="duo"?(winner?sideName(winner)+"獲勝！":"和棋"):winner===HUMAN_SIDE?"勝利！藍軍美國奪旗成功":winner===AI_SIDE?"敗北…藍軍軍旗被奪":"和棋";
   document.getElementById("overText").textContent=reason+"。共進行 "+G.step+" 步。"+(G.challenge?"殘局挑戰已通關 "+clearedChallenges().length+"／"+CHALLENGES.length+" 關":settings.players==="duo"?"雙人同機對戰結束":"戰績："+rec.win+" 勝 "+rec.lose+" 敗 "+rec.draw+" 和");
   document.getElementById("overModal").hidden=false;
- },settings.effect?1900:300);
+ },immediate?150:(settings.effect&&!document.getElementById("battleModal").hidden?Math.max(300,Math.min(1900,(window.__battleEndsAt||0)-Date.now())):250));
 }
 
 /* ===== AI（不作弊：只用已揭露資訊） ===== */
@@ -816,9 +845,9 @@ function fighterHtml(p,cls,role,dir){
  const img=src?'<span class="fig frameFig" data-fighter="'+dir+'" style="background-image:url('+src+');background-position:'+framePos(dir==="R"?1:2)+'"></span>':artImg(p.type,p.side);
  const branchName={land:"陸軍",sea:"海軍",air:"空軍"}[TYPES[p.type].branch];
  return '<span class="fighter '+p.side+' '+cls+'">'+
-  '<span class="panelHead"><span class="roleTag">'+role+'</span><span class="flagChip">'+(p.side==="blue"?"🔵":"🔴")+'</span></span>'+
+  '<span class="panelHead"><span class="roleTag">'+role+'</span><span class="flagChip '+p.side+'"></span></span>'+
   '<span class="nameTag '+p.side+'">'+sideName(p.side)+"・"+TYPES[p.type].name+'</span>'+
-  '<span class="scene">'+(img||'<span class="fig">'+TYPES[p.type].icon+'</span>')+'</span>'+
+  '<span class="scene">'+(img||'<span class="fig">'+TYPES[p.type].name.charAt(0)+'</span>')+'</span>'+
   '<span class="panelFoot">'+branchName+'</span></span>';
 }
 /* 依兵種的攻擊演出：投射物與動作 */
@@ -881,7 +910,7 @@ function showBattle(r){
  vs.innerHTML=fighterHtml(a,aCls,"攻擊部隊","R")+fx+'<span class="clash'+midCls+'"></span>'+(d?fighterHtml(d,dCls,"被攻擊部隊","L"):"");
  scheduleFrames(r);
  res.textContent=G.log;
- const m=document.getElementById("battleModal");m.hidden=false;
+ const m=document.getElementById("battleModal");m.hidden=false;window.__battleEndsAt=Date.now()+1850;
  if(r.kind==="scout"){beep(990,.12);setTimeout(()=>beep(1320,.12),450);}
  else{beep(520,.08);setTimeout(()=>beep(160,.22),560);setTimeout(()=>beep(90,.3),980);
   if(r.outcome==="atk"||r.outcome==="def")setTimeout(()=>beep(880,.16),1300);}
@@ -1120,7 +1149,7 @@ $("btnBattle").onclick=()=>{
 $("btnSurrender").onclick=()=>{
  if(!G||G.phase!=="play"||G.over)return;
  if(G.busy||G.viewerOverride||(settings.players==="single"&&G.turn!==HUMAN_SIDE)){G.log="現在是對方回合，不能投降。";render();return;}
- if(confirm("確定投降認輸嗎？")){endGame(G.turn==="red"?"blue":"red",sideName(G.turn)+"投降");render();}
+ if(confirm("確定投降認輸嗎？")){$("battleModal").hidden=true;endGame(G.turn==="red"?"blue":"red",sideName(G.turn)+"投降",true);render();}
 };
 $("btnRestart").onclick=()=>{if(G&&G.challenge){startChallenge(G.challenge);return;}if(settings.players==="duo"){beginSetup();return;}$("overModal").hidden=true;$("setupBar").hidden=true;newGame();G.phase="play";G.log="新局開始，你是藍軍・美國先手！";render();};
 $("btnAgain").onclick=()=>$("btnRestart").onclick();
