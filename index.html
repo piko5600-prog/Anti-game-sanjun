@@ -100,6 +100,7 @@ button:disabled{opacity:.45}
 #board.hasMap #boardMap{opacity:1}
 #board.hasMap .zone,#board.hasMap #seaLabel{opacity:0}
 #board.hasMap .node{background:rgba(255,248,225,.35);border-color:rgba(93,64,55,.35)}
+
 #battleCard .vs .fighter{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:42%}
 #battleCard .vs .fighter .ground{width:86px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4);margin-top:-14px}
 #battleCard .vs .fighter.red .ground{background:radial-gradient(circle at 35% 30%,#ef5350,#b71c1c)}
@@ -190,6 +191,27 @@ body.setupPhase #app{padding-bottom:92px}
  #btnRow button,#btnRow2 button{padding:3px 1px;font-size:12px}
  #infoBar{padding:1px 8px}.sideTag{font-size:11px}#turnText{font-size:13px}
 }
+/* 大戰略式攻擊畫面：左右雙面板軍用框，不顯示數據 */
+#battleCard{background:linear-gradient(180deg,#3d4a3a,#263026);border:3px solid #141a14;max-width:520px;padding:10px 8px}
+#battleCard h2{color:#e8f0d8;letter-spacing:6px;margin:2px 0 8px;text-shadow:0 2px 3px #000}
+#battleCard .vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;background:none;overflow:visible;justify-content:stretch;align-items:stretch}
+#battleCard .vs .fighter{width:100%;min-width:0;background:linear-gradient(180deg,#5a6b52,#3c4a38 12%,#2e3a2c);border:2px solid #161d16;box-shadow:inset 0 0 0 2px #7d8f74,0 4px 10px rgba(0,0,0,.5);padding:6px 6px 8px;gap:5px}
+#battleCard .vs .panelHead{display:flex;justify-content:space-between;align-items:center;width:100%}
+#battleCard .vs .panelHead .roleTag{background:#d8e6c3;color:#263026;font-weight:900;border:1px solid #141a14;border-radius:3px;padding:1px 8px}
+#battleCard .vs .fighter.red .panelHead .roleTag{background:#e8b4a8}
+#battleCard .vs .flagChip{font-size:15px;background:#1c261c;border:1px solid #7d8f74;border-radius:3px;padding:0 6px}
+#battleCard .vs .nameTag{width:100%;white-space:nowrap;border-radius:3px;border:1px solid #141a14;font-size:16px;padding:3px 4px;letter-spacing:2px}
+#battleCard .vs .scene{position:relative;width:100%;height:148px;overflow:hidden;border:2px solid #141a14;box-shadow:inset 0 0 0 2px #7d8f74;background:linear-gradient(180deg,#cfe4ee 0 52%,#8fae6d 53%,#6d8f4f 100%)}
+#battleCard .vs.sea .scene{background:linear-gradient(180deg,#cfe4ee 0 45%,#3d9bc4 46%,#1668a0 100%)}
+#battleCard .vs.sky .scene{background:linear-gradient(180deg,#8fc7e8,#d9eef7 70%,#a9c48d)}
+#battleCard .vs .scene:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 2px,transparent 2px 4px);pointer-events:none}
+#battleCard .vs .scene .frameFig,#battleCard .vs .scene img.fig{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:138px;height:138px}
+#battleCard .vs .scene .frameFig.mirror{transform:translateX(-50%) scaleX(-1)}
+#battleCard .vs .scene .fig{position:absolute;left:50%;bottom:18px;transform:translateX(-50%)}
+#battleCard .vs .ground{display:none}
+#battleCard .vs .panelFoot{width:100%;background:#1c261c;border:1px solid #7d8f74;color:#cfe0b8;font-size:12px;letter-spacing:3px;padding:3px 0}
+#battleCard .vs .clash{top:46%}
+#battleResult{color:#e8f0d8;font-weight:700}
 </style>
 </head>
 <body>
@@ -778,9 +800,12 @@ function framePos(i){return ((i%4)*33.333)+"% "+(Math.floor(i/4)*100)+"%";}
 function fighterHtml(p,cls,role,dir){
  const src=frameSrc(p.type,p.side);
  const img=src?'<span class="fig frameFig" data-fighter="'+dir+'" style="background-image:url('+src+');background-position:'+framePos(dir==="R"?1:2)+'"></span>':artImg(p.type,p.side);
- return '<span class="fighter '+p.side+' '+cls+'">'+(img||'<span class="fig">'+TYPES[p.type].icon+'</span>')+
-  '<span class="ground"></span><span class="nameTag '+p.side+'">'+sideName(p.side)+"・"+TYPES[p.type].name+'</span>'+
-  '<span class="roleTag">'+role+'</span></span>';
+ const branchName={land:"陸軍",sea:"海軍",air:"空軍"}[TYPES[p.type].branch];
+ return '<span class="fighter '+p.side+' '+cls+'">'+
+  '<span class="panelHead"><span class="roleTag">'+role+'</span><span class="flagChip">'+(p.side==="blue"?"🔵":"🔴")+'</span></span>'+
+  '<span class="nameTag '+p.side+'">'+sideName(p.side)+"・"+TYPES[p.type].name+'</span>'+
+  '<span class="scene">'+(img||'<span class="fig">'+TYPES[p.type].icon+'</span>')+'</span>'+
+  '<span class="panelFoot">'+branchName+'</span></span>';
 }
 /* 依兵種的攻擊演出：投射物與動作 */
 function attackFx(type){
@@ -839,7 +864,7 @@ function showBattle(r){
   aCls+=" "+moveCls(a,"R")+" retreatL";dCls+=" retreatR";mid="🤝";
   fx='<span class="blockFx bR">🛡️</span>'+fxFor(a,"R");
  }
- vs.innerHTML=fighterHtml(a,aCls,"⚔️ 攻擊方","R")+fx+'<span class="clash">'+mid+'</span>'+(d?fighterHtml(d,dCls,"🛡️ 防禦方","L"):"");
+ vs.innerHTML=fighterHtml(a,aCls,"攻擊部隊","R")+fx+'<span class="clash">'+mid+'</span>'+(d?fighterHtml(d,dCls,"被攻擊部隊","L"):"");
  scheduleFrames(r);
  res.textContent=G.log;
  const m=document.getElementById("battleModal");m.hidden=false;
